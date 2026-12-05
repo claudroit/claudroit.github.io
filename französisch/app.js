@@ -1,5 +1,5 @@
 const $ = selector => document.querySelector(selector);
-const STORAGE_KEY = 'franzoesisch-kap3-v1';
+const STORAGE_KEY = 'franzoesisch-examen3-v1';
 let state = {};
 let storageReadable = true;
 function storageError(message) {

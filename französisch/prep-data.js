@@ -1,12 +1,10 @@
-// Präpositionen: the verbs of Kapitel 3.2–3.5 with à or de, one card per gap ("mentir ___ qn" → à),
+// Präpositionen: the words of 3.6, 4.1 and 4.2 with à or de, one card per gap ("mentir ___ qn" → à),
 // plus verbs that take no preposition in French although German uses a dative ("aider ___ qn" → –).
 // Cards are built from words-data.js; ids come from the word's id and the gap number (prep-f40-0).
-const PREP_SKIP = ['un coup de foudre', "le chagrin d'amour"];   // nouns, not verbs
+const PREP_SKIP = [];
 // no preposition: the traps (written exactly as in words-data.js)
 const PREP_NONE = [
-  'aborder qn', 'rencontrer qn', 'épouser qn', 'quitter qn', 'tromper qn', 'décevoir qn',
-  'aider qn', 'protéger qn', 'défendre qn', 'consoler qn', 'énerver qn', 'embêter qn', 'déranger qn',
-  'menacer qn', 'critiquer qn', 'insulter qn', 'punir qn', 'blesser qn',
+  'énerver qn', 'ennuyer qn', 'intéresser qn', 'dégoûter qn', 'caractériser qn',
 ];
 const GAP = '___';
 

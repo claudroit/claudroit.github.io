@@ -2,7 +2,7 @@
 // Before an import the old progress is kept under its own key, so the last import can be undone.
 (() => {
   const BACKUP_KEY = STORAGE_KEY + '-vor-import';
-  const APP = 'franzoesisch-kap3';
+  const APP = 'franzoesisch-examen3';
   const status = (text, kind) => {
     const el = $('#backup-status');
     el.textContent = text;

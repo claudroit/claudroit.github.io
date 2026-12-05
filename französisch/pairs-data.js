@@ -1,59 +1,43 @@
-// Synonyms and opposites inside Kapitel 3.2–3.5: every entry is written exactly as in words-data.js.
+// Synonyms and opposites inside 3.6, 4.1 and 4.2: every entry is written exactly as in words-data.js.
 // Synonyms: one group per line, "a = b = c" (each word is asked, every other word of its group counts).
 // Opposites: one pair per line, "a <> b" (asked both ways; a word with several opposites accepts each of them).
 // Ids come from the asked word's id (syn-f6, ant-f5), so keep words-data.js ids stable.
 const SYNONYMS_RAW = `
-se marier (avec qn) = épouser qn
-un ami, une amie = un copain, une copine = un pote
-un bisou = un baiser
-mon amour = mon trésor = mon cœur = mon lapin = chéri, chérie
-flirter avec = draguer qn
-faire l'amour avec qn = coucher avec qn
-homosexuel, homosexuelle = gay/gai, gaie
-tromper qn = trahir qn
-aider qn = rendre service à qn
-se servir de qn = profiter de qn
-encourager qn à faire qc = motiver qn
-une dispute = un conflit
-énerver qn = embêter qn
-déranger qn = gêner qn
-en avoir assez (de qc) = en avoir marre (de qc)
-être fâché, fâchée = être en colère = furieux, furieuse
-se fâcher = s'énerver
-obliger qn à faire qc = forcer qn à faire qc
-agresser qn = attaquer qn
-le mobbing = le harcèlement
-taper qn = battre qn = frapper qn
-Arrête! = Ça suffit!
-Tu m'énerves! = Tu me casses les pieds!
-Quel idiot! Quelle idiote! = Quel imbécile!
-Zut! = Mince!
+l'homme (m) = un être humain
+le sexe = le genre
+tout le monde = tous (mpl), toutes (fpl)
+certains, certaines = quelques-uns, quelques-unes
+faire partie de = appartenir à qc = être membre de qc
+aimer mieux = préférer qc
+se passionner pour qc = être passionné, passionnée
+sympathique = sympa; sympas (pl)
+drôle = amusant, amusante = marrant, marrante
+gai, gaie = joyeux, joyeuse
+un point faible = une faiblesse
+exceptionnel, exceptionnelle = extraordinaire
+formidable = fantastique
+honnête = sincère
 `;
 const OPPOSITES_RAW = `
-se marier (avec qn) <> divorcer (de qn)
-le mariage <> le divorce
-être marié, mariée <> être divorcé, divorcée
-être marié, mariée <> célibataire
-se rencontrer <> se séparer (de qn)
-aimer <> détester qn
-adorer qn <> détester qn
-fidèle <> infidèle
-s'entendre avec qn <> s'entendre mal avec qn
-rendre qn heureux, heureuse <> briser le cœur à qn
-tendre <> violent, violente
-la tendresse <> la violence
-compter sur qn <> se méfier de qn/qc
-défendre qn <> attaquer qn
-se défendre <> attaquer qn
-faire plaisir à qn <> décevoir qn
-rassurer qn <> faire peur à qn
-laisser qn tranquille <> embêter qn
-prendre qn au sérieux <> se moquer de qn/qc
-respecter <> mépriser qn
-se disputer <> se réconcilier avec qn
-une dispute <> la réconciliation
-pardonner qc à qn <> en vouloir à qn
-un agresseur, une agresseuse <> une victime
+mineur, mineure <> majeur, majeure
+une femme <> un homme
+une dame <> un monsieur; des messieurs (pl)
+un garçon <> une fille
+féminin, féminine <> masculin, masculine
+les jeunes gens (mpl) <> les personnes âgées (fpl)
+tout le monde <> personne … ne
+quelqu'un <> personne … ne
+seul, seule <> ensemble
+avec <> sans
+aimer <> détester
+adorer <> détester
+plaire à qn <> déplaire à qn
+l'intérêt (m) <> l'ennui (m)
+une qualité <> un défaut
+un point fort <> un point faible
+faible <> fort, forte
+optimiste <> pessimiste
+réaliste <> idéaliste
 `;
 
 const PAIRS = (() => {

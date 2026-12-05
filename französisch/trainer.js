@@ -1,5 +1,5 @@
-// French word trainer (TSW Kapitel 3), built like /verben: first pass → practice → final test, saved in this browser.
-// Each chapter choice (all, 3.2 … 3.5) and the synonym, opposite and preposition exercises keep their own progress.
+// French word trainer (TSW, Examen 3), built like /verben: first pass → practice → final test, saved in this browser.
+// Each chapter choice (all, 3.6, 4.1, 4.2) and the synonym, opposite and preposition exercises keep their own progress.
 // Preposition cards are answered by tapping à, de or – instead of typing.
 function initWords({ $, getState, save, show }) {
   // „Üben zählt“ in the cards: a word from „Üben“ you knew counts as learned (only that, nothing else changes)
@@ -12,16 +12,15 @@ function initWords({ $, getState, save, show }) {
   };
   const cards = initCards({ $, getState, save, show, back: () => open(), markKnown });
   const SCOPES = {
-    all: { note: 'TSW Kapitel 3.2 bis 3.5', list: 'Alle Wörter' },
-    '3.2': { note: '', list: 'Alle Wörter aus 3.2' },
-    '3.3': { note: '', list: 'Alle Wörter aus 3.3' },
-    '3.4': { note: '', list: 'Alle Wörter aus 3.4' },
-    '3.5': { note: '', list: 'Alle Wörter aus 3.5' },
-    syn: { note: 'Zum französischen Wort ein Synonym (gleiche Bedeutung) aus Kapitel 3.2 bis 3.5 schreiben.', list: 'Alle Synonyme', items: PAIRS.syn, sub: 'Wort → Synonym', ask: 'Synonym', placeholder: 'Synonym …' },
-    ant: { note: 'Zum französischen Wort das Gegenteil aus Kapitel 3.2 bis 3.5 schreiben.', list: 'Alle Gegenteile', items: PAIRS.ant, sub: 'Wort → Gegenteil', ask: 'Gegenteil', placeholder: 'Gegenteil …' },
-    prep: { note: 'Welche Präposition gehört in die Lücke: à, de oder keine (–)? Verben aus Kapitel 3.2 bis 3.5.', list: 'Alle Präpositionen', items: PREPS, sub: 'à, de oder –' },
+    all: { note: 'Examen 3: TSW 3.6, 4.1 und 4.2 (bis S. 64)', list: 'Alle Wörter' },
+    '3.6': { note: '', list: 'Alle Wörter aus 3.6' },
+    '4.1': { note: '', list: 'Alle Wörter aus 4.1' },
+    '4.2': { note: 'Nur bis und mit S. 64.', list: 'Alle Wörter aus 4.2' },
+    syn: { note: 'Zum französischen Wort ein Synonym (gleiche Bedeutung) aus 3.6, 4.1 und 4.2 schreiben.', list: 'Alle Synonyme', items: PAIRS.syn, sub: 'Wort → Synonym', ask: 'Synonym', placeholder: 'Synonym …' },
+    ant: { note: 'Zum französischen Wort das Gegenteil aus 3.6, 4.1 und 4.2 schreiben.', list: 'Alle Gegenteile', items: PAIRS.ant, sub: 'Wort → Gegenteil', ask: 'Gegenteil', placeholder: 'Gegenteil …' },
+    prep: { note: 'Welche Präposition gehört in die Lücke: à, de oder keine (–)? Verben aus 3.6, 4.1 und 4.2.', list: 'Alle Präpositionen', items: PREPS, sub: 'à, de oder –' },
   };
-  const CHAPTERS = ['all', '3.2', '3.3', '3.4', '3.5'];
+  const CHAPTERS = ['all', '3.6', '4.1', '4.2'];
   const modeOf = sc => (SCOPES[sc].items ? sc : 'words');
   const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

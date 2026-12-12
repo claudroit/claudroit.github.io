@@ -82,7 +82,7 @@ ils | sie (Plural, mpl)
 elles | sie (Plural, fpl)
 moi | ich, mir (betont)
 toi | du, dir (betont)
-lui | er, ihm (betont)
+lui | er, ihm, ihr (betont)
 elle | sie, ihr (betont)
 nous | wir, uns (betont)
 vous | ihr, euch; Sie, Ihnen (betont)
@@ -126,7 +126,7 @@ dégoûter qn | jdn anekeln, abstossen, anwidern
 le caractère | Charakter
 caractériser qn | jdn charakterisieren
 personnel, personnelle | persönlich
-un personnage | Person, Figur (in Literatur und Film)
+un personnage | Person, Figur (fiktive Person in Literatur und Film)
 une identité | Identität
 la personnalité | Persönlichkeit
 une qualité | gute Eigenschaft

@@ -7,7 +7,7 @@ const BOXES = [
   {
     title: 'L’homme: Mann – Mensch', page: 'S. 53', mark: '!',
     parts: [
-      ['p', '<i>L’homme</i> bedeutet im Französischen <b>Mann</b>, aber auch <b>Mensch</b>:'],
+      ['p', '<b><i>L’homme</i></b> bedeutet im Französischen <b>Mann</b>, aber auch <b>Mensch</b>:'],
       ['ex', 'Tous les hommes ont le droit de vivre en paix.', 'Alle Menschen haben das Recht, in Frieden zu leben.'],
       ['ex', 'les droits de l’homme', 'die Menschenrechte'],
     ],
@@ -24,7 +24,7 @@ const BOXES = [
   {
     title: 'Die Personalpronomen', page: 'S. 54–55',
     parts: [
-      ['p', 'Diese <b>Subjektpronomen</b> benutzt du <b>zum Konjugieren</b> in Verbindung mit einem Verb:'],
+      ['p', 'Diese <b>Subjektpronomen</b> benutzt du <b>zum Konjugieren</b> in Verbindung mit einem <b>Verb</b>:'],
       ['p', 'Singular → <b>je</b>-ich/<b>tu</b>-du/<b>il</b>, <b>elle</b>-er, sie, es<br>Plural → <b>nous</b>-wir/<b>vous</b>-ihr; Sie (Höflichkeitsform)/<b>ils</b> <i>mpl</i>, <b>elles</b> <i>fpl</i>–sie'],
       ['p', 'Diese <b>Pronomen</b> können auch <b>alleine</b> stehen. Sie können <b>Subjekte</b> oder <b>Objekte</b> ersetzen:'],
       ['p', 'Singular → <b>moi</b>-ich, mir/<b>toi</b>-du, dir/<b>lui</b>-er, ihm, ihr, <b>elle</b>-sie, ihr<br>Plural → <b>nous</b>-wir, uns/<b>vous</b>-ihr euch; Sie (Höflichkeitsform), Ihnen/<b>eux</b> <i>mpl</i>-sie, ihnen, <b>elles</b> <i>fpl</i>-sie, ihnen'],
@@ -157,6 +157,8 @@ const ADJECTIVES = (() => {
 const CHANGES = {
   date: '12.12.26',
   fixed: [
+    { fr: 'lui', why: 'Deutsch jetzt „er, ihm, ihr (betont)“ wie im Kasten Personalpronomen (vorher fehlte „ihr“).' },
+    { fr: 'un personnage', why: 'Deutsch jetzt vollständig wie im Buch: „Person, Figur (fiktive Person in Literatur und Film)“.' },
     { fr: 'fou, folle; fous, folles (pl)', why: 'Der Plural „fous, folles“ fehlte in der Liste (S. 63). Die Übung zählt „fou, folle“ weiterhin als richtig.' },
   ],
   removed: [
@@ -176,7 +178,7 @@ const CHANGES = {
     ['S. 59', 'Kasten „Der Gebrauch von aimer, adorer, admirer, préférer, détester“ ist durchgestrichen. Er ist deshalb nicht im Tab „Kästen“.'],
     ['S. 59', '<b>Cela me plaît</b> beaucoup ist unterstrichen (Beispiel zu <i>plaire à qn</i>).'],
   ],
-  unchanged: 'Alle anderen Wörter stimmen mit den Fotos überein (3.6: S. 53–57, 4.1: S. 58–61, 4.2: S. 61–64). S. 65 und 66 kommen nicht in den Test.',
+  unchanged: 'Alle anderen Wörter stimmen mit den Fotos und der digitalen Version des Buches überein (3.6: S. 53–57, 4.1: S. 58–61, 4.2: S. 61–64), auch die Kästen. S. 65, 66 und „Gefühle und Stimmung“ (brutal, inhumain …) kommen nicht in den Test.',
 };
 
 if (typeof module !== 'undefined') module.exports = { BOXES, ADJECTIVES, CHANGES };

@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Französisch · Examen 3</title>
-<link rel="stylesheet" href="style.css?v=17">
-<script defer src="words-data.js?v=17"></script>
-<script defer src="pairs-data.js?v=17"></script>
-<script defer src="prep-data.js?v=17"></script>
-<script defer src="plural-data.js?v=17"></script>
-<script defer src="check.js?v=17"></script>
-<script defer src="info-data.js?v=17"></script>
-<script defer src="info.js?v=17"></script>
-<script defer src="cards.js?v=17"></script>
-<script defer src="trainer.js?v=17"></script>
-<script defer src="app.js?v=17"></script>
-<script defer src="backup.js?v=17"></script>
+<link rel="stylesheet" href="style.css?v=19">
+<script defer src="words-data.js?v=19"></script>
+<script defer src="pairs-data.js?v=19"></script>
+<script defer src="prep-data.js?v=19"></script>
+<script defer src="plural-data.js?v=19"></script>
+<script defer src="check.js?v=19"></script>
+<script defer src="info-data.js?v=19"></script>
+<script defer src="info.js?v=19"></script>
+<script defer src="cards.js?v=19"></script>
+<script defer src="trainer.js?v=19"></script>
+<script defer src="app.js?v=19"></script>
+<script defer src="backup.js?v=19"></script>
 </head>
 <body>
 <section id="words" class="screen" hidden>
@@ -45,6 +45,13 @@
   <p id="scope-note" class="quiet small"></p>
   <div id="info" class="info" hidden></div>
   <div id="cards-setup" class="cards-setup" hidden>
+    <div id="cards-resume" class="cards-resume" hidden>
+      <div class="cards-resume-head"><strong>Angefangene Runde</strong><span id="cards-resume-what" class="quiet small"></span></div>
+      <div class="cards-resume-track" aria-hidden="true"><div id="cards-resume-bar"></div></div>
+      <span id="cards-resume-where" class="small"></span>
+      <div class="cards-resume-buttons"><button id="cards-continue" class="primary" type="button">Weiter</button><button id="cards-discard" class="link small" type="button">Verwerfen</button></div>
+    </div>
+    <h2 id="cards-new-title" class="cards-new-title">Neue Runde</h2>
     <div class="setting"><span>Karten</span><div id="cards-set" class="segmented" role="group" aria-label="Welche Karten"><button data-v="all">Alle</button><button data-v="practice">Üben</button><button data-v="test">Abschlusstest</button></div></div>
     <p id="cards-set-note" class="quiet small" hidden></p>
     <div class="setting"><span>Modus</span><div id="cards-mode" class="segmented" role="group" aria-label="Modus"><button data-v="flip">Normal</button><button data-v="check">Wusste ich?</button><button data-v="count">Üben zählt</button></div></div>
@@ -52,6 +59,7 @@
     <div class="setting"><span>Vorderseite</span><div id="cards-front" class="segmented" role="group" aria-label="Vorderseite"><button data-v="de">Deutsch</button><button data-v="fr">Französisch</button></div></div>
     <p id="cards-mode-note" class="quiet small"></p>
     <button id="cards-start" class="primary wide"></button>
+    <p id="cards-start-note" class="quiet small" hidden>Eine neue Runde ersetzt die angefangene.</p>
   </div>
   <div id="summary" class="verb-summary"></div>
   <ol class="steps-list">
@@ -128,14 +136,15 @@
 
 <section id="cards" class="screen" hidden>
   <header class="bar">
-    <button id="cards-back" class="link">‹ Wörter</button>
+    <button id="cards-back" class="link" title="Die Runde wird gespeichert">‹ Pause</button>
     <span id="cards-title"></span>
     <span id="cards-progress" class="counts"></span>
   </header>
   <div class="ask-track" aria-hidden="true"><div id="cards-bar" class="ask-bar"></div></div>
-  <main class="card">
+  <div id="cards-tally" class="cards-tally" hidden><span class="tally-no">✗ <b id="cards-unknown">0</b></span><span class="tally-yes">✓ <b id="cards-known">0</b></span></div>
+  <main class="card cards-stage">
     <button id="card" class="flashcard" type="button">
-      <span id="card-meta" class="meta"></span>
+      <span class="card-top"><span id="card-side" class="card-side"></span><span id="card-meta" class="meta"></span></span>
       <span id="card-text" class="side"></span>
       <span id="card-also" class="card-also" hidden></span>
       <span id="card-hint" class="quiet small"></span>
@@ -145,12 +154,13 @@
     <div id="cards-flip-nav" class="cards-row"><button id="cards-prev" type="button">‹ Zurück</button><button id="cards-next" type="button" class="primary">Weiter ›</button></div>
     <button id="cards-turn" class="primary cards-full" type="button">Umdrehen</button>
     <div id="cards-grade" class="cards-row"><button id="cards-no" type="button" class="cards-no">✗ Wusste ich nicht</button><button id="cards-yes" type="button" class="cards-yes">✓ Wusste ich</button></div>
+    <div class="cards-links"><button id="cards-undo" type="button" class="link small" hidden>↶ Rückgängig</button><button id="cards-end" type="button" class="link small">Runde beenden</button></div>
   </footer>
 </section>
 
 <section id="cards-done" class="screen" hidden>
   <header class="bar">
-    <button id="cards-done-back" class="link">‹ Wörter</button>
+    <button id="cards-done-back" class="link">‹ Übersicht</button>
     <span></span><span></span>
   </header>
   <main class="center">
@@ -159,6 +169,7 @@
     <div id="cards-done-list" class="chips"></div>
     <button id="cards-again" class="primary wide"></button>
     <button id="cards-restart" class="wide cards-restart"></button>
+    <button id="cards-done-undo" type="button" class="link small" hidden>↶ Letzte Antwort rückgängig</button>
   </main>
 </section>
 

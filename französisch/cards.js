@@ -1,25 +1,29 @@
-// Karteikarten: tap a card to turn it over. Two modes, both can be shuffled:
+// Karteikarten: tap a card to turn it over, or swipe it. Three modes, all can be shuffled:
 //  - flip: just go through the cards, back and forth
-//  - check: turn the card, then say whether you knew it; at the end the ones you didn't know can go again
+//  - check: turn the card, then say whether you knew it (swipe → knew, ← didn't); at the end the ones you didn't know can go again
+//  - count: like check, but a word from „Üben“ you knew moves to „Kann ich“ in the vocabulary, and a card you didn't know
+//    comes back about 4 cards later
 // Which cards: the whole chapter, its words under „Üben“, or the words the Abschlusstest asks.
-// The vocabulary progress is only read here, except in the mode „Üben zählt“: a word from „Üben“ you knew moves to „Kann ich“
-// (nothing else changes, not knowing a word changes nothing). Only the card settings are saved; a round lives until the page is closed.
+// A round is saved as you go: „‹ Pause“ goes back to the overview, and the overview offers to continue it (also after
+// closing the page). „Rückgängig“ takes back the last answer, „Runde beenden“ shows the result so far.
 // One card per German meaning: words with the same German (taper qn, battre qn, frapper qn) share a card with German in front,
 // and the back always lists every French word for it plus its synonyms from the synonym exercise.
-function initCards({ $, getState, save, show, back, markKnown }) {
+function initCards({ $, getState, save, show, back, markKnown, restoreEntry }) {
+  const byId = new Map(WORDS.map(w => [w.id, w]));
   const sameDe = new Map();
   for (const w of WORDS) sameDe.set(w.de, [...(sameDe.get(w.de) || []), w]);
   const synOf = new Map(PAIRS.syn.map(p => [p.prompt.id, p.answers]));
-  // the cards for a list of words: German in front → one card per German meaning, French in front → one card per word
-  function toCards(list) {
-    if (settings().front === 'fr') return list.map(w => ({ id: w.id, words: [w], de: w.de, group: w.group, section: w.section }));
+  const SET_NAMES = { all: 'Alle', practice: 'Üben', test: 'Abschlusstest' };
+  const MODE_NAMES = { flip: 'Normal', check: 'Wusste ich?', count: 'Üben zählt' };
+  const SCOPE_NAMES = { all: 'Alle Kapitel', '3.6': '3.6', '4.1': '4.1', '4.2': '4.2' };
+
+  // a card: one or more words with the same German; its key is the first word's id
+  const cardOf = ws => ({ key: ws[0].id, words: ws, de: ws[0].de, group: ws[0].group, section: ws[0].section });
+  function toCards(list, front) {
+    if (front === 'fr') return list.map(w => cardOf([w]));
     const byDe = new Map();
-    for (const w of list) {
-      const card = byDe.get(w.de);
-      if (card) card.words.push(w);
-      else byDe.set(w.de, { id: w.id, words: [w], de: w.de, group: w.group, section: w.section });
-    }
-    return [...byDe.values()];
+    for (const w of list) byDe.set(w.de, [...(byDe.get(w.de) || []), w]);
+    return [...byDe.values()].map(cardOf);
   }
   const frOf = card => card.words.map(w => shownFr(w.fr)).join(' / ');
   // everything French that means this card's German, and the synonyms of those words
@@ -28,7 +32,7 @@ function initCards({ $, getState, save, show, back, markKnown }) {
     const syn = [...new Set(all.flatMap(w => synOf.get(w.id) || []))].filter(s => !all.includes(s));
     return { all, syn };
   }
-  const grading = m => m !== 'flip';   // check and count: say whether you knew it
+  const grading = m => m !== 'flip';
   const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const settings = () => {
@@ -40,36 +44,64 @@ function initCards({ $, getState, save, show, back, markKnown }) {
     st.cards.set = ['practice', 'test'].includes(st.cards.set) ? st.cards.set : 'all';
     return st.cards;
   };
-  let sets = { all: [], practice: [], test: [] };   // in book order
-  let words = [];          // the chosen set
-  let round = null;        // { cards: [card], i, flipped, known: [card], unknown: [card], moved }
+
+  // ---------- the saved round ----------
+  // stored as plain ids: { mode, front, set, scope, cards: [[word ids]], i, flipped, known: [keys], unknown: [keys], moved, history }
+  let round = null;   // the same, with the cards as card objects
+  function load() {
+    const saved = settings().round;
+    if (!saved || !Array.isArray(saved.cards)) return null;
+    const cards = saved.cards.map(ids => ids.map(id => byId.get(id)).filter(Boolean)).filter(ws => ws.length).map(cardOf);
+    if (!cards.length) return null;
+    return { ...saved, cards, i: Math.min(saved.i || 0, cards.length), flipped: false };
+  }
+  function store() {
+    if (!round) { delete settings().round; save(); return; }
+    settings().round = { ...round, cards: round.cards.map(c => c.words.map(w => w.id)), flipped: false, history: round.history.slice(-30) };
+    save();
+  }
+  const done = r => r.i >= r.cards.length;
 
   // ---------- setup, inside the overview ----------
-  function render(lists = sets) {
-    sets = lists;
-    const c = settings();
-    words = sets[c.set];
-    const names = { all: 'Alle', practice: 'Üben', test: 'Abschlusstest' };
+  let sets = { all: [], practice: [], test: [] }, scopeKey = 'all';
+  function render(lists = sets, scope = scopeKey) {
+    sets = lists; scopeKey = scope;
+    const c = settings(), words = sets[c.set];
+    // an unfinished round comes first: continue it or throw it away
+    const r = load();
+    const open = r && !done(r);
+    $('#cards-resume').hidden = !open;
+    if (open) {
+      const n = r.cards.length;
+      $('#cards-resume-what').textContent = `${MODE_NAMES[r.mode]} · ${SCOPE_NAMES[r.scope] || 'Alle Kapitel'} · ${SET_NAMES[r.set]}`;
+      $('#cards-resume-where').textContent = grading(r.mode)
+        ? `${r.mode === 'count' ? `noch ${n - r.i}` : `Karte ${r.i + 1} von ${n}`} · ✓ ${r.known.length} · ✗ ${r.unknown.length}`
+        : `Karte ${r.i + 1} von ${n}`;
+      $('#cards-resume-bar').style.width = `${Math.round(r.i / n * 100)}%`;
+    }
+    $('#cards-new-title').textContent = open ? 'Oder eine neue Runde' : 'Neue Runde';
     for (const b of document.querySelectorAll('#cards-set button')) {
       b.setAttribute('aria-pressed', b.dataset.v === c.set);
-      b.textContent = `${names[b.dataset.v]} (${sets[b.dataset.v].length})`;
+      b.textContent = `${SET_NAMES[b.dataset.v]} (${sets[b.dataset.v].length})`;
     }
     const kept = c.mode === 'count' ? '' : ' Dein Fortschritt dort bleibt, wie er ist.';
     $('#cards-set-note').textContent = c.set === 'practice'
       ? 'Die Wörter, die im Vokabelteil unter „Üben“ stehen.' + kept
       : c.set === 'test' ? 'Die Wörter, die der Abschlusstest im Vokabelteil abfragt.' + kept : '';
     $('#cards-set-note').hidden = c.set === 'all';
-    $('#cards-start').disabled = !words.length;
     for (const b of document.querySelectorAll('#cards-mode button')) b.setAttribute('aria-pressed', b.dataset.v === c.mode);
     for (const b of document.querySelectorAll('#cards-shuffle button')) b.setAttribute('aria-pressed', b.dataset.v === String(c.shuffle));
     for (const b of document.querySelectorAll('#cards-front button')) b.setAttribute('aria-pressed', b.dataset.v === c.front);
     $('#cards-mode-note').textContent = c.mode === 'count'
       ? 'Ein Wort aus „Üben“, das du gewusst hast, kommt im Vokabelteil sofort zu „Kann ich“. Nicht gewusst kommt etwa 4 Karten später nochmal, bis du es weisst.'
       : c.mode === 'check'
-      ? 'Karte umdrehen, dann sagen, ob du es gewusst hast. Am Ende kommen die nicht gewussten nochmal.'
-      : 'Karte antippen zum Umdrehen, mit den Pfeilen vor und zurück.';
-    const n = toCards(words).length;
+      ? 'Karte umdrehen, dann sagen, ob du es gewusst hast (oder wischen: → gewusst, ← nicht gewusst). Am Ende kommen die nicht gewussten nochmal.'
+      : 'Karte antippen zum Umdrehen, wischen oder die Knöpfe für vor und zurück.';
+    const n = toCards(words, c.front).length;
+    $('#cards-start').disabled = !n;
     $('#cards-start').textContent = n ? `${n} Karten starten` : 'Keine Karten';
+    $('#cards-start').classList.toggle('primary', !open);
+    $('#cards-start-note').hidden = !open || !n;
   }
   const pick = (id, key, parse) => {
     for (const b of document.querySelectorAll(`#${id} button`)) b.onclick = () => { settings()[key] = parse(b.dataset.v); save(); render(); };
@@ -80,101 +112,199 @@ function initCards({ $, getState, save, show, back, markKnown }) {
   pick('cards-front', 'front', v => v);
 
   // ---------- a round ----------
-  function start(cards) {
-    const c = settings();
-    round = { cards: c.shuffle ? shuffle(cards) : [...cards], i: 0, flipped: false, known: [], unknown: [], moved: 0 };
+  function start(cards, from = settings()) {
+    round = {
+      mode: from.mode, front: from.front, set: from.set, scope: from.scope || scopeKey,
+      cards: settings().shuffle ? shuffle(cards) : [...cards],
+      i: 0, flipped: false, known: [], unknown: [], moved: 0, history: [],
+    };
+    store();
     draw();
   }
-  function draw() {
-    const c = settings(), w = round.cards[round.i], n = round.cards.length;
-    const fr = round.flipped !== (c.front === 'fr');       // which side is up
-    $('#cards-title').textContent = c.mode === 'count' ? 'Üben zählt' : c.mode === 'check' ? 'Wusste ich?' : 'Karteikarten';
+  function resume() {
+    round = load();
+    if (!round || done(round)) return render();
+    draw();
+  }
+  function pause() { if (round) store(); round = null; back(); }
+
+  function draw(anim) {
+    const w = round.cards[round.i], n = round.cards.length, mode = round.mode;
+    const fr = round.flipped !== (round.front === 'fr');   // which side is up
+    $('#cards-title').textContent = MODE_NAMES[mode] === 'Normal' ? 'Karteikarten' : MODE_NAMES[mode];
     // „Üben zählt“ grows while you go (cards you didn't know come back), so it counts down like „Üben“
-    $('#cards-progress').textContent = c.mode === 'count' ? `noch ${n - round.i}` : `${round.i + 1}/${n}`;
-    $('#cards-bar').style.width = `${Math.round((round.i + (grading(c.mode) && round.flipped ? 0.5 : 0)) / n * 1000) / 10}%`;
-    $('#card-meta').textContent = `${w.group} · ${w.section} · ${fr ? 'Französisch' : 'Deutsch'}`;
+    $('#cards-progress').textContent = mode === 'count' ? `noch ${n - round.i}` : `${round.i + 1}/${n}`;
+    $('#cards-bar').style.width = `${Math.round(round.i / n * 1000) / 10}%`;
+    $('#cards-tally').hidden = !grading(mode);
+    $('#cards-known').textContent = round.known.length;
+    $('#cards-unknown').textContent = round.unknown.length;
+    $('#card-meta').textContent = `${w.group} · ${w.section}`;
+    $('#card-side').textContent = fr ? 'Französisch' : 'Deutsch';
     // front: just this card; back: every French word for it, and the synonyms in small
-    const back = backFr(w);
-    if (fr && round.flipped) $('#card-text').innerHTML = back.all.map(x => `<span class="card-line">${esc(shownFr(x.fr))}</span>`).join('');
+    const backside = backFr(w);
+    if (fr && round.flipped) $('#card-text').innerHTML = backside.all.map(x => `<span class="card-line">${esc(shownFr(x.fr))}</span>`).join('');
     else $('#card-text').textContent = fr ? frOf(w) : w.de;
     $('#card-text').lang = fr ? 'fr' : 'de';
-    const also = round.flipped ? (fr ? back.syn : [...back.all.filter(x => !w.words.includes(x)), ...back.syn]) : [];
+    const also = round.flipped ? (fr ? backside.syn : [...backside.all.filter(x => !w.words.includes(x)), ...backside.syn]) : [];
     $('#card-also').hidden = !also.length;
     $('#card-also').textContent = also.length ? `${fr ? 'Synonym' : 'Auch'}: ${also.map(x => shownFr(x.fr)).join(', ')}` : '';
-    $('#card').dataset.flipped = round.flipped;
-    $('#card-hint').textContent = round.flipped ? '' : 'Antippen zum Umdrehen';
-    $('#cards-flip-nav').hidden = c.mode !== 'flip';
+    const card = $('#card');
+    card.dataset.flipped = round.flipped;
+    card.style.transform = ''; card.dataset.drag = '';
+    $('#card-hint').textContent = !round.flipped ? 'Antippen zum Umdrehen'
+      : grading(mode) ? '← nicht gewusst · gewusst →' : '';
+    $('#cards-flip-nav').hidden = mode !== 'flip';
     $('#cards-prev').disabled = round.i === 0;
     $('#cards-next').textContent = round.i === n - 1 ? 'Fertig' : 'Weiter ›';
-    $('#cards-turn').hidden = !grading(c.mode) || round.flipped;
-    $('#cards-grade').hidden = !grading(c.mode) || !round.flipped;
+    $('#cards-turn').hidden = !grading(mode) || round.flipped;
+    $('#cards-grade').hidden = !grading(mode) || !round.flipped;
+    $('#cards-undo').hidden = !grading(mode) || !round.history.length;
+    if (anim) { card.classList.remove('anim-flip', 'anim-in-left', 'anim-in-right'); void card.offsetWidth; card.classList.add(anim); }
     show('cards');
   }
-  function flip() { round.flipped = !round.flipped; draw(); }
+  function flip() { round.flipped = !round.flipped; draw('anim-flip'); }
   function go(step) {
     const i = round.i + step;
     if (i < 0) return;
+    round.i = i; round.flipped = false;
+    store();
     if (i >= round.cards.length) return finish();
-    round.i = i; round.flipped = false; draw();
+    draw(step > 0 ? 'anim-in-right' : 'anim-in-left');
   }
   function grade(knew) {
     if (!round.flipped) return;
     const w = round.cards[round.i];
-    const count = settings().mode === 'count';
-    if (knew) round.known.push(w);
-    else if (!round.unknown.includes(w)) round.unknown.push(w);
-    if (knew && count) for (const x of w.words) if (markKnown(x.id)) round.moved++;
-    // „Üben zählt“: a card you didn't know comes back about 4 cards later, like in „Üben“
-    if (!knew && count) round.cards.splice(Math.min(round.cards.length, round.i + 4), 0, w);
+    const step = { key: w.key, knew, inserted: null, marked: [], wasUnknown: round.unknown.includes(w.key) };
+    if (knew) round.known.push(w.key);
+    else if (!step.wasUnknown) round.unknown.push(w.key);
+    if (round.mode === 'count') {
+      if (knew) for (const x of w.words) { const prev = markKnown(x.id, round.scope); if (prev) { step.marked.push({ id: x.id, prev }); round.moved++; } }
+      // a card you didn't know comes back about 4 cards later, like in „Üben“
+      else { step.inserted = Math.min(round.cards.length, round.i + 4); round.cards.splice(step.inserted, 0, w); }
+    }
+    round.history.push(step);
     go(1);
   }
-  function finish() {
-    const c = settings(), n = round.cards.length, miss = round.unknown;
+  // take back the last answer: the card comes back, and „Üben zählt“ puts the word back to „Üben“
+  function undo() {
+    const step = round?.history.pop();
+    if (!step) return;
+    if (step.inserted !== null) round.cards.splice(step.inserted, 1);
+    if (step.knew) round.known.splice(round.known.lastIndexOf(step.key), 1);
+    else if (!step.wasUnknown) round.unknown.splice(round.unknown.lastIndexOf(step.key), 1);
+    for (const m of step.marked) { restoreEntry(m.id, round.scope, m.prev); round.moved--; }
+    round.i = Math.max(0, round.i - 1);
+    round.flipped = true;
+    store();
+    draw('anim-in-left');
+  }
+
+  function finish(early) {
+    const r = round, n = r.cards.length, seen = Math.min(r.i, n);
+    const keyCard = new Map(r.cards.map(c => [c.key, c]));
+    const miss = r.unknown.map(k => keyCard.get(k)).filter(Boolean);
     const again = $('#cards-again'), restart = $('#cards-restart');
+    const chips = list => list.map(c => `<span class="chip" lang="fr">${esc(frOf(c))}</span>`).join('');
     $('#cards-done-list').innerHTML = '';
-    if (c.mode === 'count') {
-      $('#cards-done-title').textContent = `Alle ${round.known.length} gewusst`;
-      $('#cards-done-text').textContent = `${round.moved} ${round.moved === 1 ? 'Wort ist' : 'Wörter sind'} jetzt bei „Kann ich“.`
+    $('#cards-done-undo').hidden = early || !grading(r.mode) || !r.history.length;
+    if (early) {
+      $('#cards-done-title').textContent = 'Runde beendet';
+      $('#cards-done-text').textContent = grading(r.mode)
+        ? `${seen} von ${n} Karten angeschaut: ${r.known.length} gewusst, ${r.unknown.length} nicht.` + (r.mode === 'count' && r.moved ? ` ${r.moved} ${r.moved === 1 ? 'Wort ist' : 'Wörter sind'} jetzt bei „Kann ich“.` : '') + (miss.length ? ' Nicht gewusst:' : '')
+        : `${seen} von ${n} Karten angeschaut.`;
+    } else if (r.mode === 'count') {
+      $('#cards-done-title').textContent = `Alle ${r.known.length} gewusst`;
+      $('#cards-done-text').textContent = `${r.moved} ${r.moved === 1 ? 'Wort ist' : 'Wörter sind'} jetzt bei „Kann ich“.`
         + (miss.length === 1 ? ' Dieses kam öfter dran:' : miss.length ? ` Diese ${miss.length} kamen öfter dran:` : '');
-      $('#cards-done-list').innerHTML = miss.map(w => `<span class="chip" lang="fr">${esc(frOf(w))}</span>`).join('');
-      again.hidden = true;
-      restart.classList.add('primary');
-    } else if (grading(c.mode)) {
-      $('#cards-done-title').textContent = `${round.known.length} von ${n} gewusst`;
+    } else if (grading(r.mode)) {
+      $('#cards-done-title').textContent = `${r.known.length} von ${n} gewusst`;
       $('#cards-done-text').textContent = miss.length ? 'Nicht gewusst:' : 'Alle gewusst.';
-      $('#cards-done-list').innerHTML = miss.map(w => `<span class="chip" lang="fr">${esc(frOf(w))}</span>`).join('');
-      again.hidden = !miss.length;
-      again.textContent = `Die ${miss.length} nochmal`;
-      again.onclick = () => start(miss);
-      restart.classList.toggle('primary', !miss.length);
     } else {
       $('#cards-done-title').textContent = 'Alle Karten durch';
       $('#cards-done-text').textContent = `${n} Karten.`;
-      again.hidden = true;
-      restart.classList.add('primary');
     }
+    if (grading(r.mode)) $('#cards-done-list').innerHTML = chips(miss);
+    const retry = r.mode === 'check' && miss.length;
+    again.hidden = !retry;
+    again.textContent = `Die ${miss.length} nochmal`;
+    again.onclick = () => start(miss, r);
     restart.textContent = 'Alle nochmal';
+    restart.classList.toggle('primary', !retry);
+    restart.onclick = () => start(r.cards.filter((c, i, all) => all.findIndex(x => x.key === c.key) === i).sort((a, b) => a.words[0].n - b.words[0].n), r);
+    // the round is over: nothing left to continue in the overview
+    settings().round = null; save();
     show('cards-done');
   }
 
+  // ---------- swipe ----------
+  // drag the card sideways: flip mode → next/back, after turning in the other modes → knew/didn't know
+  const card = $('#card');
+  let drag = null, dragged = false;
+  card.addEventListener('pointerdown', e => {
+    if (!round || e.button > 0) return;
+    drag = { x: e.clientX, y: e.clientY, id: e.pointerId, on: false };
+    dragged = false;
+  });
+  card.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.on) {
+      if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy)) return;
+      // in the grading modes the card is answered only after turning it
+      if (grading(round.mode) && !round.flipped) { drag = null; return; }
+      drag.on = true; card.setPointerCapture(e.pointerId); card.classList.add('dragging');
+    }
+    dragged = true;
+    card.style.transform = `translateX(${dx}px) rotate(${dx / 24}deg)`;
+    card.dataset.drag = grading(round.mode) ? (dx > 40 ? 'yes' : dx < -40 ? 'no' : '') : '';
+  });
+  const endDrag = e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, was = drag.on;
+    drag = null; card.classList.remove('dragging');
+    if (!was) return;
+    if (Math.abs(dx) < 80) { card.style.transform = ''; card.dataset.drag = ''; return; }
+    const right = dx > 0;
+    card.style.transform = `translateX(${right ? 120 : -120}vw) rotate(${right ? 12 : -12}deg)`;
+    setTimeout(() => {
+      if (!round) return;
+      if (grading(round.mode)) grade(right);
+      else go(right ? -1 : 1);
+    }, 160);
+  };
+  card.addEventListener('pointerup', endDrag);
+  card.addEventListener('pointercancel', () => { drag = null; card.classList.remove('dragging'); card.style.transform = ''; card.dataset.drag = ''; });
+
   // ---------- wiring ----------
-  $('#cards-start').onclick = () => start(toCards(words));
-  $('#card').onclick = () => { if (settings().mode === 'flip' || !round.flipped) flip(); };
+  $('#cards-start').onclick = () => { const c = settings(); start(toCards(sets[c.set], c.front), { ...c, scope: scopeKey }); };
+  $('#cards-continue').onclick = resume;
+  $('#cards-discard').onclick = () => {
+    if (!confirm('Angefangene Runde verwerfen? Dein Fortschritt im Vokabelteil bleibt, wie er ist.')) return;
+    delete settings().round; save(); render();
+  };
+  card.onclick = () => {
+    if (dragged) { dragged = false; return; }
+    if (round && (round.mode === 'flip' || !round.flipped)) flip();
+  };
   $('#cards-turn').onclick = flip;
   $('#cards-prev').onclick = () => go(-1);
   $('#cards-next').onclick = () => go(1);
   $('#cards-no').onclick = () => grade(false);
   $('#cards-yes').onclick = () => grade(true);
-  $('#cards-restart').onclick = () => start(toCards(words));
-  $('#cards-back').onclick = back;
-  $('#cards-done-back').onclick = back;
-  // keys: space/enter turns, arrows go back and forth; when checking, ← or 1 = didn't know, → or 2 = knew
+  $('#cards-undo').onclick = undo;
+  $('#cards-done-undo').onclick = () => { round = round || load(); undo(); };
+  $('#cards-end').onclick = () => finish(true);
+  $('#cards-back').onclick = pause;
+  $('#cards-done-back').onclick = () => { round = null; back(); };
+  // keys: space/enter turns, arrows go back and forth or answer, Backspace takes back, Escape pauses
   addEventListener('keydown', e => {
-    if ($('#cards').hidden || e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('button')) return;
-    const check = grading(settings().mode);
+    if ($('#cards').hidden || !round || e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('button')) return;
+    const check = grading(round.mode);
     if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!check || !round.flipped) flip(); }
     else if (e.key === 'ArrowLeft' || (check && e.key === '1')) { e.preventDefault(); check ? grade(false) : go(-1); }
     else if (e.key === 'ArrowRight' || (check && e.key === '2')) { e.preventDefault(); check ? grade(true) : go(1); }
+    else if (e.key === 'Backspace' && check) { e.preventDefault(); undo(); }
+    else if (e.key === 'Escape') { e.preventDefault(); pause(); }
   });
 
   return { render };

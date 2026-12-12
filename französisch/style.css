@@ -261,3 +261,34 @@ h2 { font-size: 22px; font-weight: 650; margin: 0 0 4px; }
 .chg-page { font-size: 12px; font-weight: 600; color: var(--soft); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .book-box { border-color: #7ea2e8; background: rgba(126, 162, 232, 0.08); } :root:not([data-theme="light"]) .book-box h3, :root:not([data-theme="light"]) .book-note { color: #9fbaf0; } :root:not([data-theme="light"]) .book-note { border-color: #7ea2e8; } :root:not([data-theme="light"]) .book-red { color: #ff7a66; } :root:not([data-theme="light"]) .book-mark { background: #7ea2e8; color: #1c1c1e; } }
 #mode { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* Karteikarten 2: a round you can leave and continue */
+.cards-resume { border: 1.5px solid var(--ink); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+.cards-resume-head { display: flex; flex-direction: column; gap: 2px; }
+.cards-resume-track { height: 4px; border-radius: 2px; background: var(--faint); overflow: hidden; }
+.cards-resume-track div { height: 100%; background: var(--ink); opacity: 0.6; }
+.cards-resume-buttons { display: flex; align-items: center; gap: 16px; }
+.cards-resume-buttons .primary { padding: 10px 22px; border-radius: 10px; }
+.cards-new-title { font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+.cards-tally { display: flex; justify-content: space-between; margin-top: 8px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.tally-no { color: var(--bad); } .tally-yes { color: var(--good); }
+.cards-stage { perspective: 1000px; overflow: visible; }
+.flashcard { position: relative; min-height: 320px; transition: transform 0.18s ease, border-color 0.15s, background-color 0.15s; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.flashcard.dragging { transition: none; }
+.card-top { position: absolute; top: 14px; left: 16px; right: 16px; display: flex; justify-content: space-between; gap: 8px; text-align: left; }
+.card-side { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--soft); }
+.flashcard .meta { font-size: 11px; text-align: right; }
+.flashcard[data-flipped="true"] { animation: none; }
+.flashcard[data-drag="yes"] { border-color: var(--good); background: color-mix(in srgb, var(--good) 10%, var(--bg)); }
+.flashcard[data-drag="no"] { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, var(--bg)); }
+.flashcard.anim-flip { animation: card-turn 0.28s ease; }
+.flashcard.anim-in-right { animation: card-in-right 0.22s ease; }
+.flashcard.anim-in-left { animation: card-in-left 0.22s ease; }
+@keyframes card-turn { 0% { transform: rotateY(-90deg); } 100% { transform: none; } }
+@keyframes card-in-right { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes card-in-left { from { transform: translateX(-40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .flashcard.anim-flip, .flashcard.anim-in-right, .flashcard.anim-in-left { animation: none; } .flashcard { transition: none; } }
+.cards-links { display: flex; justify-content: space-between; width: 100%; min-height: 28px; }
+.cards-links #cards-end { margin-left: auto; }
+#cards-done-undo { margin-top: 4px; }
+#cards-start:not(.primary) { background: var(--faint); font-weight: 600; }

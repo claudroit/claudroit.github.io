@@ -2,15 +2,18 @@
 // Each chapter choice (all, 3.6, 4.1, 4.2) and the synonym, opposite and preposition exercises keep their own progress.
 // Preposition cards are answered by tapping à, de or – instead of typing.
 function initWords({ $, getState, save, show }) {
-  // „Üben zählt“ in the cards: a word from „Üben“ you knew counts as learned (only that, nothing else changes)
-  const markKnown = id => {
-    const e = S().s[id];
-    if (!e || e.k) return false;
-    S().s[id] = { k: 1 };
+  // „Üben zählt“ in the cards: a word from „Üben“ you knew counts as learned (only that, nothing else changes).
+  // Works on the chapter the round was started in; returns what was there before, so „Rückgängig“ can put it back.
+  const entries = sc => getState().scopes?.[sc]?.s;
+  const markKnown = (id, sc) => {
+    const s = entries(sc), e = s?.[id];
+    if (!e || e.k) return null;
+    s[id] = { k: 1 };
     save();
-    return true;
+    return e;
   };
-  const cards = initCards({ $, getState, save, show, back: () => open(), markKnown });
+  const restoreEntry = (id, sc, prev) => { const s = entries(sc); if (s) { s[id] = prev; save(); } };
+  const cards = initCards({ $, getState, save, show, back: () => open(), markKnown, restoreEntry });
   const info = initInfo({ $ });
   const INFO_TABS = { adj: 'Adjektiv → Nomen', boxes: 'Kästen aus dem Buch', changes: 'Was sich geändert hat' };
   const SCOPES = {
@@ -306,7 +309,7 @@ function initWords({ $, getState, save, show }) {
       all: selected(),
       practice: selected().filter(w => st.s[w.id] && !st.s[w.id].k),
       test: (() => { const ids = new Set(st.run ? st.run.order : testIds()); return selected().filter(w => ids.has(w.id)); })(),
-    });
+    }, scope());
     $('#mode-sub').textContent = infoTab ? INFO_TABS[infoTab] : isCards ? 'Karteikarten' : SCOPES[scope()].sub || 'Deutsch → Französisch';
     $('#ask-input').placeholder = SCOPES[scope()].placeholder || 'Auf Französisch …';
     $('#scope-note').textContent = isCards ? `${SCOPES[scope()].note} ${count} Karten.`.trim() : `${SCOPES[scope()].note} ${count} Wörter.`;

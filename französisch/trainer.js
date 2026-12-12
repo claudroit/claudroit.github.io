@@ -11,6 +11,8 @@ function initWords({ $, getState, save, show }) {
     return true;
   };
   const cards = initCards({ $, getState, save, show, back: () => open(), markKnown });
+  const info = initInfo({ $ });
+  const INFO_TABS = { adj: 'Adjektiv → Nomen', boxes: 'Kästen aus dem Buch', changes: 'Was sich geändert hat' };
   const SCOPES = {
     all: { note: 'Examen 3: TSW 3.6, 4.1 und 4.2 (bis S. 64)', list: 'Alle Wörter' },
     '3.6': { note: '', list: 'Alle Wörter aus 3.6' },
@@ -47,9 +49,23 @@ function initWords({ $, getState, save, show }) {
       if (sc.run && sc.run.order.some(id => !sc.miss.includes(id))) sc.run = null;
     }
     sc.miss ||= [];
-    // drop words that were removed from the list (chapter 3.6)
+    // a word taken out of the list (une demoiselle): the first pass counts positions, so step back once if it was already passed
+    sc.fixed ||= [];
+    for (const r of REMOVED_WORDS) {
+      if (sc.fixed.includes(r.id)) continue;
+      const at = r.at[scope()];
+      if (at !== undefined && !sc.first.done && sc.first.i > at) sc.first.i--;
+      sc.fixed.push(r.id);
+    }
+    // words no longer in the list leave the lists and a running test, everything else stays as it is
     sc.miss = sc.miss.filter(id => byId.has(id));
-    if (sc.run && sc.run.order.some(id => !byId.has(id))) sc.run = null;
+    if (sc.run && sc.run.order.some(id => !byId.has(id))) {
+      const gone = sc.run.order.slice(0, sc.run.i).filter(id => !byId.has(id)).length;
+      sc.run.order = sc.run.order.filter(id => byId.has(id));
+      sc.run.i -= gone;
+      sc.run.wrong = sc.run.wrong.filter(id => byId.has(id));
+      sc.run.ok = Math.min(sc.run.ok, sc.run.i - sc.run.wrong.length);
+    }
     return sc;
   }
   // what the final test asks: the first-pass mistakes, or everything if there were none
@@ -270,12 +286,17 @@ function initWords({ $, getState, save, show }) {
   function open() {
     const st = S(), c = counts(), count = selected().length;
     const isCards = getState().tab === 'cards';
-    const mode = isCards ? 'cards' : modeOf(scope());
+    const infoTab = INFO_TABS[getState().tab] ? getState().tab : null;
+    const mode = isCards || infoTab ? getState().tab : modeOf(scope());
     for (const b of document.querySelectorAll('#scope button')) b.setAttribute('aria-pressed', b.dataset.scope === scope());
     for (const b of document.querySelectorAll('#mode button')) b.setAttribute('aria-pressed', b.dataset.mode === mode);
     $('#scope').hidden = mode !== 'words' && mode !== 'cards';
     // Karteikarten: the chapter row and the card settings instead of the three steps
-    for (const el of [$('#summary'), $('.steps-list'), $('.verb-list')]) el.hidden = isCards;
+    for (const el of [$('#summary'), $('.steps-list'), $('.verb-list')]) el.hidden = isCards || !!infoTab;
+    // Adjektive, Kästen, Änderungen: pages to read, no exercise
+    $('#scope-note').hidden = !!infoTab;
+    $('#info').hidden = !infoTab;
+    if (infoTab) info.render(infoTab);
     $('#cards-setup').hidden = !isCards;
     // the cards read the progress of this chapter, they never change it
     if (isCards) cards.render({
@@ -283,7 +304,7 @@ function initWords({ $, getState, save, show }) {
       practice: selected().filter(w => st.s[w.id] && !st.s[w.id].k),
       test: (() => { const ids = new Set(st.run ? st.run.order : testIds()); return selected().filter(w => ids.has(w.id)); })(),
     });
-    $('#mode-sub').textContent = isCards ? 'Karteikarten' : SCOPES[scope()].sub || 'Deutsch → Französisch';
+    $('#mode-sub').textContent = infoTab ? INFO_TABS[infoTab] : isCards ? 'Karteikarten' : SCOPES[scope()].sub || 'Deutsch → Französisch';
     $('#ask-input').placeholder = SCOPES[scope()].placeholder || 'Auf Französisch …';
     $('#scope-note').textContent = isCards ? `${SCOPES[scope()].note} ${count} Karten.`.trim() : `${SCOPES[scope()].note} ${count} Wörter.`;
     $('#list-label').textContent = SCOPES[scope()].list;
@@ -357,8 +378,10 @@ function initWords({ $, getState, save, show }) {
   for (const b of document.querySelectorAll('#mode button')) b.onclick = () => {
     const st = getState();
     const chapter = CHAPTERS.includes(st.chapter) ? st.chapter : 'all';
-    st.tab = b.dataset.mode === 'cards' ? 'cards' : null;
-    st.scope = b.dataset.mode === 'words' || b.dataset.mode === 'cards' ? chapter : b.dataset.mode;
+    const m = b.dataset.mode;
+    st.tab = m === 'cards' || INFO_TABS[m] ? m : null;
+    // the info tabs keep the exercise that was open, so „Vokabeln“ etc. come back to it
+    if (!INFO_TABS[m]) st.scope = m === 'words' || m === 'cards' ? chapter : m;
     save(); open();
   };
   $('#go-first').onclick = startFirst;

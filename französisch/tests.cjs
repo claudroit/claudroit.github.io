@@ -75,5 +75,11 @@ for (const p of PREPS) {
 }
 if (new Set(PREPS.map(p => p.id)).size !== PREPS.length) fail('duplicate prep ids');
 console.log(PREPS.length, 'preposition cards');
+// taken-out words keep their id slot; the adjective list only names words from the list
+global.WORDS = WORDS;
+const INFO = require('./info-data.js');
+if (WORDS.some(w => w.fr === 'une demoiselle')) fail('demoiselle still in the list');
+if (WORDS.find(w => w.fr === 'une femme').id !== 'f13') fail('ids after a removed word moved');
+if (!INFO.ADJECTIVES.length || !INFO.BOXES.length) fail('info data empty');
 console.log(WORDS.length, 'words,', bad ? bad + ' failures' : 'all checks pass');
 process.exit(bad ? 1 : 0);

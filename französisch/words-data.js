@@ -2,6 +2,7 @@
 // One line per word: French | German [| other forms the book also gives, separated by " ¦ "].
 // "# 3.x Title" starts a chapter, "## Title" a section inside it.
 // Ids are line positions (f1, f2, …), and saved progress uses them: add new words only at the very end.
+// A word taken out starts with "~ ": it keeps its line (so the ids after it stay the same) but is in no exercise.
 // Words printed twice (une personne in 3.6 and 4.2, intéressant in 4.1 and 4.2) appear once.
 const WORDS_RAW = `
 # 3.6 Menschen, Gruppen und Zugehörigkeit
@@ -16,7 +17,7 @@ mineur, mineure | minderjährig
 majeur, majeure | volljährig
 une dame | Dame, Frau
 un monsieur; des messieurs (pl) | Herr, Mann
-une demoiselle | Fräulein, junges Mädchen (veraltet)
+~ une demoiselle | Fräulein, junges Mädchen (veraltet)
 une femme | Frau
 un homme | Mann
 le sexe | Geschlecht
@@ -217,16 +218,22 @@ cultivé, cultivée | gebildet
 `;
 
 const CHAPTERS = {};
+const REMOVED_WORDS = [];   // { id, fr, de, group, at: { all: index, [group]: index } } – where it stood, to fix saved positions
 const WORDS = (() => {
   const out = [];
-  let group = '', section = '';
+  let group = '', section = '', lines = 0;
   for (const line of WORDS_RAW.split('\n').map(l => l.trim()).filter(Boolean)) {
     let m;
     if ((m = line.match(/^# (\d\.\d) (.+)$/))) { group = m[1]; section = m[2]; CHAPTERS[group] = m[2]; continue; }
     if ((m = line.match(/^## (.+)$/))) { section = m[1]; continue; }
+    lines++;
+    if (line.startsWith('~ ')) {
+      const [fr, de] = line.slice(2).split(' | ');
+      REMOVED_WORDS.push({ id: 'f' + lines, fr, de, group, at: { all: out.length, [group]: out.filter(w => w.group === group).length } });
+      continue;
+    }
     const [fr, de, also] = line.split(' | ');
-    const n = out.length + 1;
-    out.push({ id: 'f' + n, n, group, section, fr, de, ...(also ? { also: also.split(' ¦ ') } : {}) });
+    out.push({ id: 'f' + lines, n: out.length + 1, group, section, fr, de, ...(also ? { also: also.split(' ¦ ') } : {}) });
   }
   return out;
 })();

@@ -166,7 +166,7 @@ gai, gaie | fröhlich
 joyeux, joyeuse | fröhlich
 l'humour (m) | Humor
 amusant, amusante | amüsant, lustig
-fou, folle | verrückt, ausgeflippt, übergeschnappt, durchgedreht | fou, folle ¦ fol
+fou, folle; fous, folles (pl) | verrückt, ausgeflippt, übergeschnappt, durchgedreht | fou, folle ¦ fol
 marrant, marrante | witzig, lustig
 ouvert, ouverte | offen, aufgeschlossen
 curieux, curieuse | neugierig

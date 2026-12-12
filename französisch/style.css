@@ -260,3 +260,4 @@ h2 { font-size: 22px; font-weight: 650; margin: 0 0 4px; }
 .chg-row.chg-removed [lang="fr"] { color: var(--bad); font-weight: 600; }
 .chg-page { font-size: 12px; font-weight: 600; color: var(--soft); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .book-box { border-color: #7ea2e8; background: rgba(126, 162, 232, 0.08); } :root:not([data-theme="light"]) .book-box h3, :root:not([data-theme="light"]) .book-note { color: #9fbaf0; } :root:not([data-theme="light"]) .book-note { border-color: #7ea2e8; } :root:not([data-theme="light"]) .book-red { color: #ff7a66; } :root:not([data-theme="light"]) .book-mark { background: #7ea2e8; color: #1c1c1e; } }
+#mode { grid-template-columns: repeat(3, minmax(0, 1fr)); }

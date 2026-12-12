@@ -38,6 +38,8 @@ function initInfo({ $ }) {
       <h3 class="wsec">Entfernt</h3>
       ${c.removed.map(r => `<div class="chg-row chg-removed"><span lang="fr"><s>${esc(r.fr)}</s></span><span class="adj-de">${esc(r.de)} · ${esc(r.why)}</span></div>`).join('')}
       <p class="quiet small">Das Wort kommt in keiner Übung mehr vor. Dein Fortschritt bei allen anderen Wörtern bleibt, wie er ist.</p>
+      <h3 class="wsec">Korrigiert</h3>
+      ${c.fixed.map(r => `<div class="chg-row"><span lang="fr" class="adj-fr">${esc(r.fr)}</span><span class="adj-de">${esc(r.why)}</span></div>`).join('')}
       <h3 class="wsec">Neu</h3>
       ${c.added.map(t => `<p class="chg-row">${esc(t)}</p>`).join('')}
       <h3 class="wsec">Markierungen im Buch (keine Änderung an den Vokabeln)</h3>

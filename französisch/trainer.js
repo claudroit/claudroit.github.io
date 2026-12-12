@@ -20,16 +20,19 @@ function initWords({ $, getState, save, show }) {
     '4.2': { note: 'Nur bis und mit S. 64.', list: 'Alle Wörter aus 4.2' },
     syn: { note: 'Zum französischen Wort ein Synonym (gleiche Bedeutung) aus 3.6, 4.1 und 4.2 schreiben.', list: 'Alle Synonyme', items: PAIRS.syn, sub: 'Wort → Synonym', ask: 'Synonym', placeholder: 'Synonym …' },
     ant: { note: 'Zum französischen Wort das Gegenteil aus 3.6, 4.1 und 4.2 schreiben.', list: 'Alle Gegenteile', items: PAIRS.ant, sub: 'Wort → Gegenteil', ask: 'Gegenteil', placeholder: 'Gegenteil …' },
+    plu: { note: 'Die Wörter aus 3.6, 4.1 und 4.2, deren Plural im Buch steht: zum Singular den Plural schreiben.', list: 'Alle Plurale', items: PLURALS, sub: 'Singular → Plural', ask: 'Plural', placeholder: 'Plural …', self: 'Das ist der Singular. Gesucht ist der Plural.' },
     prep: { note: 'Welche Präposition gehört in die Lücke: à, de oder keine (–)? Verben aus 3.6, 4.1 und 4.2.', list: 'Alle Präpositionen', items: PREPS, sub: 'à, de oder –' },
   };
   const CHAPTERS = ['all', '3.6', '4.1', '4.2'];
   const modeOf = sc => (SCOPES[sc].items ? sc : 'words');
   const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const byId = new Map([...WORDS, ...PAIRS.syn, ...PAIRS.ant, ...PREPS].map(w => [w.id, w]));
+  const byId = new Map([...WORDS, ...PAIRS.syn, ...PAIRS.ant, ...PREPS, ...PLURALS].map(w => [w.id, w]));
   // what the card asks for and what counts: a word's own entry, or (synonyms, opposites) its partners
   const answersOf = w => w.answers || [w, ...(sameDe.get(w.de) || []).filter(x => x !== w)];
-  const shownAnswer = w => w.answers ? w.answers.map(a => shownFr(a.fr)).join(' / ') : shownFr(w.fr);
+  // plural cards show only the plural as the answer and the singular as the question (the book entry holds both)
+  const shownAnswer = w => w.promptText ? shownFr(w.fr) : w.answers ? w.answers.map(a => shownFr(a.fr)).join(' / ') : shownFr(w.fr);
+  const promptOf = w => w.promptText || shownFr(w.prompt.fr);
   const sameDe = new Map();
   for (const w of WORDS) sameDe.set(w.de, [...(sameDe.get(w.de) || []), w]);
 
@@ -93,8 +96,8 @@ function initWords({ $, getState, save, show }) {
     $('#ask-progress').textContent = loose ? `noch ${session.queue.length - session.i}` : `${session.i + 1}/${session.total}`;
     const done = loose ? session.i / Math.max(1, session.queue.length) : session.i / Math.max(1, session.total);
     $('#ask-bar').style.width = `${Math.round(done * 1000) / 10}%`;
-    $('#ask-meta').textContent = w.prompt ? `${SCOPES[scope()].ask} zu …` : w.choice ? 'Welche Präposition?' : `${w.group} · ${w.section}`;
-    $('#ask-de').textContent = w.prompt ? shownFr(w.prompt.fr) : w.choice ? w.gapped : w.de;
+    $('#ask-meta').textContent = w.promptText ? `${SCOPES[scope()].ask} von …` : w.prompt ? `${SCOPES[scope()].ask} zu …` : w.choice ? 'Welche Präposition?' : `${w.group} · ${w.section}`;
+    $('#ask-de').textContent = w.prompt ? promptOf(w) : w.choice ? w.gapped : w.de;
     $('#ask-de').lang = w.prompt || w.choice ? 'fr' : 'de';
     $('#ask-hint').hidden = !w.prompt && !w.choice;
     $('#ask-hint').textContent = w.prompt ? w.prompt.de : w.choice ? w.de : '';
@@ -143,7 +146,7 @@ function initWords({ $, getState, save, show }) {
     const [main, ...others] = answersOf(word);
     let r = mine ? { result: 'right' } : checkFr(main, input.value, others, WORDS);
     // the asked word itself is not an answer
-    if (word.prompt && r.result === 'wrong' && candidatesFr(word.prompt).some(c => foldFr(c) === foldFr(normalizeFr(input.value)))) r = { ...r, other: null, self: true };
+    if (word.prompt && r.result === 'wrong' && candidatesFr(word.promptText ? { fr: word.promptText } : word.prompt).some(c => foldFr(c) === foldFr(normalizeFr(input.value)))) r = { ...r, other: null, self: true };
     const perfect = r.result === 'right';
     input.readOnly = true; input.blur();
     $('#accents').hidden = true;
@@ -160,7 +163,7 @@ function initWords({ $, getState, save, show }) {
     snapshot = perfect ? null : { scope: JSON.stringify(S()), queue: [...session.queue], misses: [...(session.misses || [])], typed: normalizeFr(input.value) };
     // the test wants this card's word: say so when the typed word is another one from the book
     $('#ask-other').hidden = !r.other && !r.self;
-    if (r.self) $('#ask-other').textContent = 'Das ist das Wort selbst. Gesucht ist ein anderes Wort.';
+    if (r.self) $('#ask-other').textContent = SCOPES[scope()].self || 'Das ist das Wort selbst. Gesucht ist ein anderes Wort.';
     else if (r.other) $('#ask-other').innerHTML = `„${esc(shownFr(r.other.fr))}“ ist im Buch: ${esc(r.other.de)}`;
     $('#ask-go').textContent = 'Weiter';
     record(perfect);
@@ -251,7 +254,7 @@ function initWords({ $, getState, save, show }) {
     show('done');
   }
 
-  const chipText = w => w.prompt ? `${shownFr(w.prompt.fr)} → ${shownAnswer(w)}` : w.choice ? w.full : shownFr(w.fr);
+  const chipText = w => w.prompt ? `${promptOf(w)} → ${shownAnswer(w)}` : w.choice ? w.full : shownFr(w.fr);
 
   function startFirst() {
     const st = S();
@@ -348,7 +351,7 @@ function initWords({ $, getState, save, show }) {
       if (w.prompt) {
         const head = `${w.group} · ${w.section}`;
         if (head !== section) { section = head; html += `<h3 class="wsec">${esc(head)}</h3>`; }
-        html += `<div class="vrow wrow ${cls}"><span class="vn">${w.n}</span><span class="vinf" lang="fr">${esc(shownFr(w.prompt.fr))}</span><span class="vde" lang="fr">${esc(shownAnswer(w))}</span></div>`;
+        html += `<div class="vrow wrow ${cls}"><span class="vn">${w.n}</span><span class="vinf" lang="fr">${esc(promptOf(w))}</span><span class="vde" lang="fr">${esc(shownAnswer(w))}</span></div>`;
         continue;
       }
       const head = `${w.group + ' · '}${w.section}`;

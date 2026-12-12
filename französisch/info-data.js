@@ -96,7 +96,7 @@ drôle | la drôlerie | Witzigkeit, Komik
 gai, gaie | la gaieté | Fröhlichkeit
 joyeux, joyeuse | la joie | Freude
 amusant, amusante | l'amusement (m) | Vergnügen, Spass
-fou, folle | la folie | Wahnsinn, Verrücktheit
+fou, folle; fous, folles (pl) | la folie | Wahnsinn, Verrücktheit
 marrant, marrante | – |
 ouvert, ouverte | l'ouverture (f) d'esprit | Offenheit
 curieux, curieuse | la curiosité |
@@ -156,11 +156,15 @@ const ADJECTIVES = (() => {
 // ---------- Änderungen nach den markierten Seiten ----------
 const CHANGES = {
   date: '12.12.26',
+  fixed: [
+    { fr: 'fou, folle; fous, folles (pl)', why: 'Der Plural „fous, folles“ fehlte in der Liste (S. 63). Die Übung zählt „fou, folle“ weiterhin als richtig.' },
+  ],
   removed: [
     { fr: 'une demoiselle', de: 'Fräulein, junges Mädchen (veraltet)', why: 'S. 54 im Buch durchgestrichen' },
   ],
   added: [
     'Neuer Tab „Kästen“: die vier blauen Kästen, die nicht durchgestrichen sind (L’homme, madame – dame, Personalpronomen, Charakterisierung einer Person), Wort für Wort aus dem Buch.',
+    'Neuer Tab „Plural“: die 6 Wörter, deren Plural im Buch steht (des messieurs, les autres, sympas, normaux, originaux, fous/folles). Der Singular steht da, du schreibst den Plural.',
     'Neuer Tab „Adjektive“: alle Adjektive aus den Vokabeln mit ihrem Nomen. Nomen, die selbst in den Vokabeln stehen, sind mit „im Buch“ markiert.',
   ],
   notes: [

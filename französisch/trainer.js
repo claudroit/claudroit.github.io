@@ -30,7 +30,7 @@ function initWords({ $, getState, save, show }) {
     ant: { note: 'Zum französischen Wort das Gegenteil aus 3.6, 4.1 und 4.2 schreiben.', list: 'Alle Gegenteile', items: PAIRS.ant, sub: 'Wort → Gegenteil', ask: 'Gegenteil', placeholder: 'Gegenteil …' },
     adjn: { note: 'Zum Adjektiv das Nomen mit Artikel schreiben (z. B. généreux → la générosité). Nur Adjektive, die ein gängiges Nomen haben.', list: 'Alle Adjektive mit Nomen', items: ADJ_NOUNS, sub: 'Adjektiv → Nomen', ask: 'Nomen', placeholder: 'Nomen mit Artikel …', self: 'Das ist das Adjektiv. Gesucht ist das Nomen.' },
     plu: { note: 'Die Wörter aus 3.6, 4.1 und 4.2, deren Plural im Buch steht: zum Singular den Plural schreiben.', list: 'Alle Plurale', items: PLURALS, sub: 'Singular → Plural', ask: 'Plural', placeholder: 'Plural …', self: 'Das ist der Singular. Gesucht ist der Plural.' },
-    prep: { note: 'Welche Präposition gehört in die Lücke: à, de oder keine (–)? Verben aus 3.6, 4.1 und 4.2.', list: 'Alle Präpositionen', items: PREPS, sub: 'à, de oder –' },
+    prep: { note: 'Was gehört in die Lücke: à, de, du, pour, par oder nichts (–)? Ausdrücke aus 3.6, 4.1 und 4.2.', list: 'Alle Präpositionen', items: PREPS, sub: 'à, de, du, pour, par oder –' },
   };
   const CHAPTERS = ['all', '3.6', '4.1', '4.2'];
   const modeOf = sc => (SCOPES[sc].items ? sc : 'words');
@@ -427,8 +427,8 @@ function initWords({ $, getState, save, show }) {
   addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('button')) return;
     if (!$('#ask').hidden && checked && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); next(); }
-    // preposition cards: 1 = à, 2 = de, 3 = –
-    else if (!$('#ask').hidden && word?.choice && !checked && ['1', '2', '3'].includes(e.key)) choose(['à', 'de', '–'][e.key - 1]);
+    // preposition cards: 1 = à, 2 = de, 3 = du, 4 = pour, 5 = par, 6 = –
+    else if (!$('#ask').hidden && word?.choice && !checked && ['1', '2', '3', '4', '5', '6'].includes(e.key)) choose(['à', 'de', 'du', 'pour', 'par', '–'][e.key - 1]);
   });
 
   return { open, get word() { return word; } };

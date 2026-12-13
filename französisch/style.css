@@ -360,3 +360,5 @@ h2 { font-size: 22px; font-weight: 650; margin: 0 0 4px; }
 #sim-go { width: 100%; padding: 14px; }
 .sim-list { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 12px; font-size: 14px; align-items: baseline; }
 #mode .mode-quiz { font-weight: inherit; }
+.choices button { font-size: 20px; }
+#mode button span { overflow-wrap: anywhere; }

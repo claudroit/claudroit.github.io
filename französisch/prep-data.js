@@ -1,4 +1,4 @@
-// Präpositionen: the words of 3.6, 4.1 and 4.2 with à or de, one card per gap ("mentir ___ qn" → à),
+// Präpositionen: the words of 3.6, 4.1 and 4.2 with à, de, du, pour or par, one card per gap ("plaire ___ qn" → à),
 // plus verbs that take no preposition in French although German uses a dative ("aider ___ qn" → –).
 // Cards are built from words-data.js; ids come from the word's id and the gap number (prep-f40-0).
 const PREP_SKIP = [];
@@ -14,11 +14,11 @@ const PREPS = (() => {
   const out = [];
   for (const w of words) {
     if (PREP_SKIP.includes(w.fr)) continue;
-    // the forms to cut gaps into: "(de qn)" counts as written out, "x/y" forms come from `also`
-    const forms = (w.also || [label(w.fr)]).map(f => f.replace(/\((à|de) ([^)]*)\)/g, '$1 $2'));
+    // the forms to cut gaps into: "(de qn)", "(de)", "(par)" count as written out, "x/y" forms come from `also`
+    const forms = (w.also || [label(w.fr)]).map(f => f.replace(/\((à|de|par|pour)( [^)]*)?\)/g, (_, p, rest) => p + (rest || '')));
     let k = 0;
     for (const form of forms) {
-      const re = /(^|\s)(à|de)(?=\s|$)|(^|\s)(d')(?=\p{L})/gu;
+      const re = /(^|\s)(à|de|du|pour|par)(?=\s|$)|(^|\s)(d')(?=\p{L})/gu;
       for (const m of form.matchAll(re)) {
         const lead = m[1] ?? m[3] ?? '', prep = m[2] || m[4];
         const at = m.index + lead.length;

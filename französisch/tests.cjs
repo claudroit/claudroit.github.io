@@ -162,5 +162,8 @@ const inGroups = SIM.flatMap(g => g.words.map(w => w.id));
 if (new Set(inGroups).size !== inGroups.length) fail('sim word in two groups');
 for (const g of SIM) { if (g.words.length < 2) fail('sim group too small', g.title); for (const w of g.words) if (checkFr(w, shownFr(w.fr), [], WORDS).result !== 'right') fail('sim own', w.fr); }
 console.log(SIM.length, 'similar-word groups');
+// the „schöner“ page is generated from this one: it must be up to date (run: node französisch/build-schoen.cjs)
+{ const { build, target } = require('./build-schoen.cjs'); const strip = h => h.replace(/\?v=\w+/g, '');
+  if (strip(fs.readFileSync(target, 'utf8')) !== strip(build())) fail('französischaberschöner/index.html is out of date: node französisch/build-schoen.cjs'); }
 console.log(WORDS.length, 'words,', bad ? bad + ' failures' : 'all checks pass');
 process.exit(bad ? 1 : 0);

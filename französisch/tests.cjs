@@ -26,7 +26,7 @@ t('un, une enfant', 'un(e) enfant', 'right');
 t('une équipe', 'equipe', 'article');
 t('une équipe', "l'équipe", 'right');
 t('une famille', 'le famille', 'wrong');
-t("l'homme (m)", 'un homme', 'right');                     // the other article of the same gender
+t("l'homme (m)", 'un homme', 'gender');                     // the other article of the same gender
 t("l'homme (m)", 'un être humain', 'right');               // same German: Mensch
 t('le sexe', 'le genre', 'right');                         // same German: Geschlecht
 t('un monsieur; des messieurs (pl)', 'un monsieur', 'right');
@@ -129,9 +129,32 @@ const an = (adj, typed, want) => { const a = ADJ_NOUNS.find(x => x.promptText ==
 an('généreux, généreuse', 'la générosité', 'right');
 an('généreux, généreuse', 'générosité', 'article');
 an('généreux, généreuse', 'la generosite', 'accent');
-an('ouvert, ouverte', "l'ouverture", 'right');
-an('ouvert, ouverte', "l'ouverture d'esprit", 'right');
-an('honnête', "l'honnêteté", 'right');
+an('ouvert, ouverte', "l'ouverture (f)", 'right');
+an('ouvert, ouverte', "l'ouverture d'esprit (f)", 'right');
+an('ouvert, ouverte', "l'ouverture", 'gender');
+an('honnête', "l'honnêteté (f)", 'right');
+an('honnête', "l'honnêteté", 'gender');
 console.log(ADJ_NOUNS.length, 'adjective → noun cards');
+// nouns with l'/les need their gender: (m)/(f), m/f, or un/une/le/la
+t("l'homme (m)", "l'homme (m)", 'right');
+t("l'homme (m)", "l'homme m", 'right');
+t("l'homme (m)", "l'homme(m)", 'right');
+t("l'homme (m)", 'un homme', 'gender');
+t("l'homme (m)", "l'homme", 'gender');
+t("l'homme (m)", "l'homme (f)", 'genderWrong');
+t("l'homme (m)", 'un être humain', 'right');                 // same German, gender shown by un
+t('les gens (mpl)', 'les gens (m)', 'right');
+t('les gens (mpl)', 'les gens (mpl)', 'right');
+t('les gens (mpl)', 'les gens', 'gender');
+t('les gens (mpl)', 'des gens', 'gender');
+t('les personnes âgées (fpl)', 'les personnes âgées (f)', 'right');
+t("l'énergie (f)", "l'énergie f", 'right');
+t("l'énergie (f)", "une énergie", 'gender');
+t("l'homme (m)", 'un homme (m)', 'right');
+t("l'énergie (f)", "l'energie (f)", 'accent');
+t("l'autre (mf); les autres (pl)", "l'autre", 'right');       // mf: either, nothing to add
+t('une femme', 'une femme', 'right');
+t('une femme', 'une femme (f)', 'right');
+if (shownFr("l'homme (m)") !== "l'homme (m)" || shownFr('les gens (mpl)') !== 'les gens (m)' || shownFr("l'autre (mf); les autres (pl)") !== "l'autre; les autres") fail('shownFr gender', shownFr('les gens (mpl)'));
 console.log(WORDS.length, 'words,', bad ? bad + ' failures' : 'all checks pass');
 process.exit(bad ? 1 : 0);

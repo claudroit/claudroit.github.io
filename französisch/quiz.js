@@ -5,7 +5,19 @@ function initQuiz({ $, getState, save, show, back }) {
   const byId = new Map(QUIZ.map(q => [q.id, q]));
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const S = () => { const st = getState(); st.quiz ||= {}; st.quiz.topics ||= Object.keys(QUIZ_TOPICS); st.quiz.tests ||= []; return st.quiz; };
+  const S = () => {
+    const st = getState(); st.quiz ||= {}; st.quiz.topics ||= Object.keys(QUIZ_TOPICS); st.quiz.tests ||= [];
+    // questions or topics that were taken out (Charakterisierung): drop them from the choice and from a running test
+    st.quiz.topics = st.quiz.topics.filter(t => QUIZ_TOPICS[t]);
+    const r = st.quiz.run;
+    if (r && r.ids.some(id => !byId.has(id))) {
+      const before = r.ids.slice(0, r.i).filter(id => !byId.has(id)).length;
+      r.ids = r.ids.filter(id => byId.has(id)); r.i = Math.max(0, r.i - before);
+      for (const id of Object.keys(r.answers)) if (!byId.has(id)) delete r.answers[id];
+      if (!r.ids.length) st.quiz.run = null;
+    }
+    return st.quiz;
+  };
   const dateFmt = new Intl.DateTimeFormat('de-CH', { day: 'numeric', month: 'numeric' });
   const norm = s => normalizeFr(String(s).replace(/[’‘]/g, "'"));
 
@@ -23,7 +35,7 @@ function initQuiz({ $, getState, save, show, back }) {
     }).join('');
     const tests = q.tests.slice(-5).reverse().map(t => `<span>${t.s}/${t.of} (${dateFmt.format(t.t)})</span>`).join(' · ');
     el.innerHTML = `
-      <p class="quiet small">Fragen zu den Regeln aus den blauen Kästen (L’homme, madame – dame, Personalpronomen, Charakterisierung) und zu chaque/chacun, personne … ne, tout le monde, tous/toutes, on und quelqu’un d’autre. Nach jeder Frage kommt eine kurze Erklärung.</p>
+      <p class="quiet small">Fragen zu den Regeln aus den blauen Kästen von 3.6 (L’homme, madame – dame, Personalpronomen) und zu chaque/chacun, personne … ne, tout le monde, tous/toutes, on und quelqu’un d’autre. Nach jeder Frage kommt eine kurze Erklärung.</p>
       ${r ? `<div class="cards-resume"><div class="cards-resume-head"><strong>Angefangener Test</strong><span class="quiet small">Frage ${r.i + 1} von ${r.ids.length} · ✓ ${Object.values(r.answers).filter(a => a.ok).length} · ✗ ${Object.values(r.answers).filter(a => !a.ok).length}</span></div>
         <div class="cards-resume-track" aria-hidden="true"><div style="width:${Math.round(r.i / r.ids.length * 100)}%"></div></div>
         <div class="cards-resume-buttons"><button id="quiz-continue" class="primary" type="button">Weiter</button><button id="quiz-discard" class="link small" type="button">Verwerfen</button></div></div>` : ''}

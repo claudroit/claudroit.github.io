@@ -1,4 +1,4 @@
-// Regeltest: questions on the rules from the blue boxes (TSW S. 53, 54/55, 61) and the notes around them
+// Regeltest: questions on the rules from the blue boxes of 3.6 (TSW S. 53, 54/55) and the notes around them
 // (chaque/chacun, personne … ne, tout le monde, tous/toutes, on, quelqu'un d'autre, un groupe).
 // kind 'mc': tap one of the options (the first one is right, they are shuffled when shown).
 // kind 'type': type the answer; every form in `ok` counts. `q` may show the gap as ___ ; `hint` is the German.
@@ -7,7 +7,6 @@ const QUIZ_TOPICS = {
   homme: 'L’homme: Mann – Mensch',
   dame: 'madame – dame',
   pron: 'Personalpronomen',
-  carac: 'Charakterisierung',
   chaque: 'chaque, chacun & Co.',
 };
 const QUIZ = [
@@ -52,26 +51,6 @@ const QUIZ = [
     why: '<i>ils</i> = sie (männlich oder gemischt), <b>elles</b> = sie (nur weiblich). <i>eux</i> ist betont, nicht Subjekt.' },
   { id: 'p11', topic: 'pron', kind: 'mc', ask: 'Was steht nach Präpositionen wie avec, sans, pour?', options: ['das betonte Pronomen (moi, toi, lui …)', 'das Subjektpronomen (je, tu, il …)'],
     why: 'Nach Präpositionen immer <b>moi, toi, lui, elle, nous, vous, eux, elles</b>.' },
-
-  // ---------- Charakterisierung einer Person (S. 61) ----------
-  { id: 'c1', topic: 'carac', kind: 'mc', q: 'Elle est ___.', ask: 'Sie ist nett.', options: ['gentille', 'gentil', 'gentilles'],
-    why: 'Mit <i>être</i> passt sich das Adjektiv an: elle est <b>gentille</b>.' },
-  { id: 'c2', topic: 'carac', kind: 'mc', q: 'Ils sont ___.', ask: 'Sie (die Jungs) sind nett.', options: ['gentils', 'gentil', 'gentilles'],
-    why: 'Männlich Plural: ils sont <b>gentils</b>.' },
-  { id: 'c3', topic: 'carac', kind: 'mc', q: 'Elles sont ___.', ask: 'Sie (die Mädchen) sind nett.', options: ['gentilles', 'gentils', 'gentille'],
-    why: 'Weiblich Plural: elles sont <b>gentilles</b>.' },
-  { id: 'c4', topic: 'carac', kind: 'mc', q: 'Marie ? C’est quelqu’un de ___.', ask: 'Marie? Sie ist nett.', options: ['gentil', 'gentille'],
-    why: 'Nach <i>quelqu’un de</i> steht das Adjektiv <b>immer männlich</b>, auch bei einer Frau.' },
-  { id: 'c5', topic: 'carac', kind: 'mc', q: 'Paul ? C’est une personne ___.', ask: 'Paul? Er ist eine nette Person.', options: ['gentille', 'gentil'],
-    why: 'Nach <i>une personne</i> steht das Adjektiv <b>immer weiblich</b>, auch bei einem Mann.' },
-  { id: 'c6', topic: 'carac', kind: 'type', q: 'Léa ? C’est quelqu’un de ___.', ask: 'Léa? Sie ist neugierig. (curieux, curieuse)', ok: ['curieux'],
-    why: 'quelqu’un de → männlich: <b>curieux</b>.' },
-  { id: 'c7', topic: 'carac', kind: 'type', q: 'Tom ? C’est une personne ___.', ask: 'Tom? Er ist eine grosszügige Person. (généreux, généreuse)', ok: ['généreuse'],
-    why: 'une personne → weiblich: <b>généreuse</b>.' },
-  { id: 'c8', topic: 'carac', kind: 'type', q: 'Mes sœurs sont ___.', ask: 'Meine Schwestern sind kreativ. (créatif, créative)', ok: ['créatives'],
-    why: 'être + weiblich Plural: <b>créatives</b>.' },
-  { id: 'c9', topic: 'carac', kind: 'type', q: 'Il est ___.', ask: 'Er ist ehrlich. (honnête)', ok: ['honnête'],
-    why: 'Adjektive auf -e bleiben im Singular gleich: il est / elle est <b>honnête</b>.' },
 
   // ---------- chaque, chacun & Co. (S. 55/56) ----------
   { id: 'q1', topic: 'chaque', kind: 'mc', q: '___ enfant a un cadeau.', ask: 'Jedes Kind hat ein Geschenk.', options: ['Chaque', 'Chacun'],

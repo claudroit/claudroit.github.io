@@ -144,7 +144,7 @@ function initWords({ $, getState, save, show }) {
     record(perfect);
   }
 
-  const VERDICT = { right: 'Richtig', accent: 'Fast: Akzent', article: 'Fast: Artikel fehlt', fem: 'Fast: weibliche Form fehlt', dash: 'Fast: Bindestrich oder Leerzeichen', wrong: 'Nicht ganz', empty: 'Nicht gewusst' };
+  const VERDICT = { right: 'Richtig', accent: 'Fast: Akzent', article: 'Fast: Artikel fehlt', fem: 'Fast: weibliche Form fehlt', dash: 'Fast: Bindestrich oder Leerzeichen', gender: 'Fast: Geschlecht fehlt, (m) oder (f)', genderWrong: 'Falsches Geschlecht', wrong: 'Nicht ganz', empty: 'Nicht gewusst' };
   function checkWord() {
     if (!word || checked) return;
     checked = true;

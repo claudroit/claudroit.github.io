@@ -1,7 +1,7 @@
 // The three reading pages next to the exercises: Adjektive (adjective → noun), Kästen (the book's boxes), Änderungen.
 function initInfo({ $ }) {
   const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const label = fr => fr.replace(/\s*\((?:m|f|mf|pl|mpl|fpl)\)/g, '').trim();
+  const label = fr => shownFr(fr);   // like the solutions: l'homme (m), les gens (m)
 
   function adjectives() {
     const q = ($('#info-search')?.value || '').trim().toLowerCase();

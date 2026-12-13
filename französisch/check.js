@@ -27,9 +27,30 @@ const normalizeFr = s => baseFr(s);
 const foldFr = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
 const squashFr = s => s.replace(/[-\s]/g, '');
 
-// the entry as shown: without its labels
+// the entry as shown: without its labels, except the gender of nouns whose article hides it
+// (l'homme (m), les gens (m), l'énergie (f)); the plural labels become just (m)/(f)
 function shownFr(fr) {
-  return fr.replace(/\s*\((?:m|f|mf|pl|mpl|fpl)\)/g, '').trim();
+  return fr.replace(/((?:^|[;,]\s*)(?:l'|les )[^;,(]*?)\s*\((m|f|mpl|fpl)\)/g, '$1 \u0000$2\u0001')
+    .replace(/\s*\((?:m|f|mf|pl|mpl|fpl)\)/g, '')
+    .replace(/\u0000([mf])(?:pl)?\u0001/g, '($1)')
+    .trim();
+}
+
+// Nouns with l' or les don't show their gender, so the answer has to: (m) or (f) (also m/f without brackets), always.
+// genderFr: 'm' or 'f' for such an entry, otherwise null ("l'autre (mf)" can be either, so it needs nothing)
+function genderFr(fr) {
+  const m = fr.split(';')[0].match(/^(?:l'|les )[^;,(]*\((m|f|mpl|fpl)\)/);
+  return m ? m[1][0] : null;
+}
+// takes a typed gender mark off the end: "l'homme (m)", "l'homme m", "les gens (masc)" → { text, g: 'm' }
+const GENDER_MARK = /^(.*?\S)[\s(]+(mpl|fpl|m|f|masc|masculin|maskulin|männlich|fem|fém|féminin|feminin|weiblich)\.?\s*\)?\s*$/i;
+function splitGenderFr(raw) {
+  // a mark in brackets may also stand inside: "l'ouverture (f) d'esprit"
+  const inner = String(raw).match(/^(.*?)\s*\((mpl|fpl|m|f)\)(.*)$/i);
+  if (inner && inner[1].trim()) return { text: (inner[1] + inner[3]).trim(), g: inner[2][0].toLowerCase() };
+  const m = String(raw).match(GENDER_MARK);
+  if (!m) return { text: raw, g: null };
+  return { text: m[1], g: /^m/i.test(m[2]) ? 'm' : 'f' };
 }
 
 // the masculine form alone: "fiancé, fiancée" → "fiancé", "un, une célibataire" → "un célibataire",
@@ -119,10 +140,19 @@ function expandShortFr(typed) {
 }
 
 function checkFr(note, typedRaw, others = [], all = []) {
+  const { text, g } = splitGenderFr(typedRaw);
   // the short form: take its best reading (right, else a near miss like a wrong accent)
-  const tries = expandShortFr(typedRaw).map(long => checkFrLong(note, long, others, all));
+  const tries = expandShortFr(text).map(long => checkFrLong(note, long, others, all));
   const best = tries.find(r => r.result === 'right') || tries.find(r => r.result !== 'wrong');
-  return best || checkFrLong(note, typedRaw, others, all);
+  const r = best || checkFrLong(note, text, others, all);
+  if (r.result !== 'right') return r;
+  // right word: does it still need its gender?
+  const typed = normalizeFr(text);
+  const word = [note, ...others].find(w => candidatesFr(w).includes(typed));
+  const need = word && genderFr(word.fr);
+  if (!need) return r;
+  if (!g) return { result: 'gender', closest: null };
+  return g === need ? r : { result: 'genderWrong', closest: null };
 }
 
 function checkFrLong(note, typedRaw, others = [], all = []) {

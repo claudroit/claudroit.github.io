@@ -1,7 +1,7 @@
 // Nachschlagen: the blue boxes from the book (not the crossed-out one), the adjectives with their nouns,
 // and what changed after the marked pages (12.12.26). Read-only pages, nothing here touches the progress.
 
-// ---------- Kästen: word for word as in TSW (S. 53, 54/55, 61) ----------
+// ---------- Kästen: word for word as in TSW (S. 53, 54/55); only the boxes of 3.6 are asked in the test ----------
 // rows: [französisch, deutsch]; 'p' = a plain line of the box, 'red' = the book's red handwriting, 'note' = handwritten note in the user's book
 const BOXES = [
   {
@@ -33,22 +33,6 @@ const BOXES = [
       ['ex', 'Qui vient avec toi ? Lui ou elle ?', 'Wer kommt mit dir? Er oder sie?'],
       ['ex', 'Il parle avec elle.', 'Er spricht mit ihr.'],
       ['ex', 'Je joue avec eux.', 'Ich spiele mit ihnen.'],
-    ],
-  },
-  {
-    title: 'Charakterisierung einer Person', page: 'S. 61', img: 'kaesten/carac.png',
-    parts: [
-      ['p', 'Zur Charakterisierung einer Person kannst du folgende Ausdrücke verwenden:'],
-      ['p', '<b>être …</b>'],
-      ['ex', 'Il est gentil./Elle est gentille.', 'Er ist nett./Sie ist nett.'],
-      ['red', 'Achte auf die richtige Angleichung des Adjektivs!'],
-      ['ex', 'Ils sont gentils, elles sont gentilles.', 'Sie sind nett.'],
-      ['p', '<b>être qn de …</b>'],
-      ['ex', 'C’est quelqu’un de gentil.', 'Er/Sie ist nett.'],
-      ['red', 'Das Adjektiv steht hier immer in der männlichen Form!'],
-      ['p', '<b>c’est une personne …</b>'],
-      ['ex', 'C’est une personne gentille.', 'Er/Sie ist eine nette Person.'],
-      ['red', 'Das Adjektiv steht hier immer in der weiblichen Form'],
     ],
   },
 ];
@@ -165,7 +149,8 @@ const CHANGES = {
     { fr: 'une demoiselle', de: 'Fräulein, junges Mädchen (veraltet)', why: 'S. 54 im Buch durchgestrichen' },
   ],
   added: [
-    'Neuer Tab „Kästen“: die vier blauen Kästen, die nicht durchgestrichen sind (L’homme, madame – dame, Personalpronomen, Charakterisierung einer Person), Wort für Wort aus dem Buch.',
+    'Neuer Tab „Kästen“: die blauen Kästen aus 3.6, die nicht durchgestrichen sind (L’homme, madame – dame, Personalpronomen), Wort für Wort aus dem Buch. Nur diese muss man für den Test kennen.',
+    'Bei Nomen mit l’ oder les (l’homme, les gens, l’énergie …) muss das Geschlecht dazu: (m) oder (f). Sonst „Fast: Geschlecht fehlt“.',
     'Neuer Tab „Plural“: die 6 Wörter, deren Plural im Buch steht (des messieurs, les autres, sympas, normaux, originaux, fous/folles). Der Singular steht da, du schreibst den Plural.',
     'Neuer Tab „Adjektive“: alle Adjektive aus den Vokabeln mit ihrem Nomen. Nomen, die selbst in den Vokabeln stehen, sind mit „im Buch“ markiert.',
   ],
@@ -175,6 +160,7 @@ const CHANGES = {
     ['S. 55', '<b>Tout le monde est prêt?</b>: „est“ ist unterstrichen. Nach <i>tout le monde</i> steht das Verb im Singular.'],
     ['S. 56', '<b>Je ne vois personne.</b> ist unterstrichen: <i>ne … personne</i> = niemand als Objekt.'],
     ['S. 56', '<b>certains, certaines</b> und <b>quelques-uns, quelques-unes</b> sind mit „syn.“ markiert. Die zwei sind schon ein Paar in der Übung „Synonyme“.'],
+    ['S. 61', 'Kasten „Charakterisierung einer Person“ (4.2) muss man nicht kennen, nur die Kästen aus 3.6. Er ist nicht im Tab „Kästen“ und nicht im Regeltest.'],
     ['S. 59', 'Kasten „Der Gebrauch von aimer, adorer, admirer, préférer, détester“ ist durchgestrichen. Er ist deshalb nicht im Tab „Kästen“.'],
     ['S. 59', '<b>Cela me plaît</b> beaucoup ist unterstrichen (Beispiel zu <i>plaire à qn</i>).'],
   ],

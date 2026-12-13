@@ -110,5 +110,13 @@ for (const q of QUIZ) {
   if (q.kind === 'type' && !q.ok?.length) fail('quiz answers', q.id);
   if (q.q && q.q.split('___').length > 2) fail('quiz gap', q.id);
 }
+// Verben: six forms each, every verb comes from an entry of the list
+const VCONJ = require('./vconj-data.js');
+for (const v of VCONJ) {
+  if (v.forms.length !== 6 || v.forms.some(f => !f[0])) fail('vconj forms', v.inf);
+  for (const fr of v.from) if (!WORDS.some(w => w.fr === fr)) fail('vconj from', v.inf, fr);
+}
+if (new Set(VCONJ.map(v => v.id)).size !== VCONJ.length) fail('vconj duplicate');
+console.log(VCONJ.length, 'verbs');
 console.log(WORDS.length, 'words,', bad ? bad + ' failures' : 'all checks pass');
 process.exit(bad ? 1 : 0);

@@ -322,3 +322,14 @@ h2 { font-size: 22px; font-weight: 650; margin: 0 0 4px; }
 .quiz-miss { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 10px; background: var(--faint); }
 .quiz-miss-q b { color: var(--good); }
 .quiz-miss-why { color: var(--soft); font-size: 14px; }
+
+/* Verben */
+#mode .mode-quiz { grid-column: span 2; }
+#vc-go { width: 100%; padding: 14px; }
+.vc-row { padding: 8px 0; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; }
+.vc-head { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.vc-forms { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; font-size: 14px; }
+.vc-forms i { color: var(--soft); font-size: 12px; }
+.vc-row.kann .vinf { color: var(--good); font-weight: 600; }
+.vc-row.lernen .vinf { color: var(--bad); font-weight: 600; }
+.vc-row .vinf { font-weight: 600; }

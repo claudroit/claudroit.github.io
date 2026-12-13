@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Französisch · Examen 3</title>
-<link rel="stylesheet" href="style.css?v=29">
+<link rel="stylesheet" href="style.css?v=33">
 <script defer src="words-data.js?v=27"></script>
 <script defer src="pairs-data.js?v=27"></script>
 <script defer src="prep-data.js?v=27"></script>
@@ -14,10 +14,12 @@
 <script defer src="info.js?v=31"></script>
 <script defer src="quiz-data.js?v=31"></script>
 <script defer src="quiz.js?v=31"></script>
+<script defer src="sim-data.js?v=32"></script>
+<script defer src="sim.js?v=32"></script>
 <script defer src="vconj-data.js?v=27"></script>
 <script defer src="vconj.js?v=27"></script>
 <script defer src="cards.js?v=27"></script>
-<script defer src="trainer.js?v=31"></script>
+<script defer src="trainer.js?v=32"></script>
 <script defer src="app.js?v=27"></script>
 <script defer src="backup.js?v=27"></script>
 </head>
@@ -33,6 +35,7 @@
     <button data-mode="words"><svg class="mode-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg><span>Vokabeln</span></button>
     <button data-mode="syn"><svg class="mode-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14"/><path d="M5 15h14"/></svg><span>Synonyme</span></button>
     <button data-mode="ant"><svg class="mode-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 3-4 4 4 4"/><path d="M4 7h16"/><path d="m16 13 4 4-4 4"/><path d="M20 17H4"/></svg><span>Gegenteile</span></button>
+    <button data-mode="sim"><svg class="mode-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg><span>Ähnlich</span></button>
     <button data-mode="prep"><svg class="mode-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4"/><path d="M18 12h4"/><rect x="8.5" y="7" width="7" height="10" rx="1.5" stroke-dasharray="2.2 2"/></svg><span>à / de</span></button>
     <button data-mode="plu"><svg class="mode-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="9" width="6" height="6" rx="1.2"/><path d="M10 12h4"/><path d="m12.5 10 2 2-2 2"/><rect x="16.5" y="4.5" width="5.5" height="5.5" rx="1.2"/><rect x="16.5" y="14" width="5.5" height="5.5" rx="1.2"/></svg><span>Plural</span></button>
     <button data-mode="vconj"><svg class="mode-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6"/><path d="M14 6h6"/><path d="M4 12h6"/><path d="M14 12h6"/><path d="M4 18h6"/><path d="M14 18h6"/></svg><span>Verben</span></button>
@@ -210,6 +213,38 @@
     <p id="vc-done-text" class="quiet"></p>
     <div id="vc-done-list" class="chips"></div>
     <button id="vc-done-next" class="primary wide"></button>
+  </main>
+</section>
+
+<section id="sim" class="screen" hidden>
+  <header class="bar">
+    <button id="sim-back" class="link" title="Dein Stand bleibt gespeichert">‹ Pause</button>
+    <span id="sim-mode"></span>
+    <span id="sim-progress" class="counts"></span>
+  </header>
+  <div class="ask-track" aria-hidden="true"><div id="sim-bar" class="ask-bar"></div></div>
+  <main class="card conj-card">
+    <div id="sim-count" class="meta"></div>
+    <div id="sim-title" class="side"></div>
+    <form id="sim-form" class="sim-form" autocomplete="off"></form>
+    <div id="sim-accents" class="accents" aria-label="Sonderzeichen"><button type="button" tabindex="-1">é</button><button type="button" tabindex="-1">è</button><button type="button" tabindex="-1">ê</button><button type="button" tabindex="-1">à</button><button type="button" tabindex="-1">â</button><button type="button" tabindex="-1">î</button><button type="button" tabindex="-1">ô</button><button type="button" tabindex="-1">û</button><button type="button" tabindex="-1">ç</button><button type="button" tabindex="-1">œ</button></div>
+    <p id="sim-verdict" class="verdict conj-verdict" aria-live="polite"></p>
+  </main>
+  <footer class="actions">
+    <button id="sim-go" class="primary">Prüfen</button>
+  </footer>
+</section>
+
+<section id="sim-done" class="screen" hidden>
+  <header class="bar">
+    <button id="sim-done-back" class="link">‹ Übersicht</button>
+    <span></span><span></span>
+  </header>
+  <main class="center">
+    <h2 id="sim-done-title"></h2>
+    <p id="sim-done-text" class="quiet"></p>
+    <div id="sim-done-list" class="chips"></div>
+    <button id="sim-done-next" class="primary wide"></button>
   </main>
 </section>
 

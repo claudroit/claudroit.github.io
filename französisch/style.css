@@ -345,3 +345,18 @@ h2 { font-size: 22px; font-weight: 650; margin: 0 0 4px; }
 .book-img summary { cursor: pointer; color: #2b4a8b; font-size: 14px; font-weight: 600; padding: 4px 0; }
 .book-img img { display: block; width: 100%; height: auto; border-radius: 8px; margin-top: 6px; background: #fff; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .book-img summary { color: #9fbaf0; } }
+
+/* Ähnliche Wörter */
+#mode .mode-quiz { grid-column: auto; flex-direction: column; gap: 3px; }
+.sim-form { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 30em; margin: 18px auto 10px; text-align: left; }
+.sim-row { display: flex; flex-direction: column; gap: 4px; }
+.sim-de { font-size: 14px; color: var(--soft); }
+.sim-fix { font-weight: 600; font-size: 15px; min-height: 0; }
+.sim-fix:empty { display: none; }
+.sim-fix small { font-weight: 400; color: var(--soft); }
+.sim-row[data-result="right"] .sim-fix { color: var(--good); }
+.sim-row[data-result="wrong"] .conj-input, .sim-row[data-result="empty"] .conj-input, .sim-row[data-result="accent"] .conj-input { color: var(--bad); text-decoration: line-through; }
+.sim-row[data-result="wrong"] .sim-fix, .sim-row[data-result="empty"] .sim-fix, .sim-row[data-result="accent"] .sim-fix { color: var(--good); }
+#sim-go { width: 100%; padding: 14px; }
+.sim-list { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 12px; font-size: 14px; align-items: baseline; }
+#mode .mode-quiz { font-weight: inherit; }

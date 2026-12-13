@@ -156,5 +156,11 @@ t("l'autre (mf); les autres (pl)", "l'autre", 'right');       // mf: either, not
 t('une femme', 'une femme', 'right');
 t('une femme', 'une femme (f)', 'right');
 if (shownFr("l'homme (m)") !== "l'homme (m)" || shownFr('les gens (mpl)') !== 'les gens (m)' || shownFr("l'autre (mf); les autres (pl)") !== "l'autre; les autres") fail('shownFr gender', shownFr('les gens (mpl)'));
+// Ähnliche Wörter: each word in one group only, every word typed as printed is right
+const SIM = require('./sim-data.js');
+const inGroups = SIM.flatMap(g => g.words.map(w => w.id));
+if (new Set(inGroups).size !== inGroups.length) fail('sim word in two groups');
+for (const g of SIM) { if (g.words.length < 2) fail('sim group too small', g.title); for (const w of g.words) if (checkFr(w, shownFr(w.fr), [], WORDS).result !== 'right') fail('sim own', w.fr); }
+console.log(SIM.length, 'similar-word groups');
 console.log(WORDS.length, 'words,', bad ? bad + ' failures' : 'all checks pass');
 process.exit(bad ? 1 : 0);

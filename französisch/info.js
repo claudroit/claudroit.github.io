@@ -29,6 +29,7 @@ function initInfo({ $ }) {
         ? `<div class="book-ex"><span lang="fr">• ${esc(a)}</span><span class="book-de">• ${esc(c)}</span></div>`
         : kind === 'note' ? `<p class="book-note"><span>Deine Notiz</span>${esc(a)}</p>`
         : `<p class="${kind === 'red' ? 'book-red' : ''}">${a}</p>`).join('')}
+      ${b.img ? `<details class="book-img"><summary>Original aus dem Buch</summary><img src="${b.img}" alt="${esc(b.title)}, Kasten aus dem Buch (${esc(b.page)})" loading="lazy"></details>` : ''}
     </article>`).join('');
   }
 

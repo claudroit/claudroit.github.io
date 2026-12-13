@@ -341,3 +341,7 @@ h2 { font-size: 22px; font-weight: 650; margin: 0 0 4px; }
 .mode-icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: 0.7; }
 #mode button[aria-pressed="true"] .mode-icon { opacity: 1; stroke-width: 2.1; }
 #mode .mode-quiz { flex-direction: row; justify-content: center; gap: 8px; }
+
+.book-img summary { cursor: pointer; color: #2b4a8b; font-size: 14px; font-weight: 600; padding: 4px 0; }
+.book-img img { display: block; width: 100%; height: auto; border-radius: 8px; margin-top: 6px; background: #fff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .book-img summary { color: #9fbaf0; } }

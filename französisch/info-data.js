@@ -5,7 +5,7 @@
 // rows: [französisch, deutsch]; 'p' = a plain line of the box, 'red' = the book's red handwriting, 'note' = handwritten note in the user's book
 const BOXES = [
   {
-    title: 'L’homme: Mann – Mensch', page: 'S. 53', mark: '!',
+    title: 'L’homme: Mann – Mensch', page: 'S. 53', mark: '!', img: 'kaesten/homme.png',
     parts: [
       ['p', '<b><i>L’homme</i></b> bedeutet im Französischen <b>Mann</b>, aber auch <b>Mensch</b>:'],
       ['ex', 'Tous les hommes ont le droit de vivre en paix.', 'Alle Menschen haben das Recht, in Frieden zu leben.'],
@@ -13,7 +13,7 @@ const BOXES = [
     ],
   },
   {
-    title: 'madame – dame', page: 'S. 54', mark: '!',
+    title: 'madame – dame', page: 'S. 54', mark: '!', img: 'kaesten/dame.png',
     parts: [
       ['p', '<b><i>Madame</i></b> kannst du nur als Anrede benutzen. In allen anderen Situationen verwendest du <b><i>une dame</i></b>:'],
       ['ex', 'Bonjour, madame!', 'Guten Tag!'],
@@ -22,7 +22,7 @@ const BOXES = [
     ],
   },
   {
-    title: 'Die Personalpronomen', page: 'S. 54–55',
+    title: 'Die Personalpronomen', page: 'S. 54–55', img: 'kaesten/pron.png',
     parts: [
       ['p', 'Diese <b>Subjektpronomen</b> benutzt du <b>zum Konjugieren</b> in Verbindung mit einem <b>Verb</b>:'],
       ['p', 'Singular → <b>je</b>-ich/<b>tu</b>-du/<b>il</b>, <b>elle</b>-er, sie, es<br>Plural → <b>nous</b>-wir/<b>vous</b>-ihr; Sie (Höflichkeitsform)/<b>ils</b> <i>mpl</i>, <b>elles</b> <i>fpl</i>–sie'],
@@ -36,7 +36,7 @@ const BOXES = [
     ],
   },
   {
-    title: 'Charakterisierung einer Person', page: 'S. 61',
+    title: 'Charakterisierung einer Person', page: 'S. 61', img: 'kaesten/carac.png',
     parts: [
       ['p', 'Zur Charakterisierung einer Person kannst du folgende Ausdrücke verwenden:'],
       ['p', '<b>être …</b>'],

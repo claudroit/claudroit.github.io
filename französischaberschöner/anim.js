@@ -79,7 +79,43 @@
     }
   }
 
+  // ---------- the sliding highlight in segmented controls ----------
+  const sliders = new Map();   // container → slider element
+  function place(box, move) {
+    const slider = sliders.get(box), on = box.querySelector(':scope > button[aria-pressed="true"]');
+    if (!slider) return;
+    if (!on || !box.offsetParent) { slider.style.opacity = '0'; return; }
+    // layout positions (not screen positions), so a screen that is still sliding in doesn't shift it
+    if (!on.offsetWidth) return;
+    slider.classList.toggle('no-move', !move || slider.style.opacity === '0');
+    slider.style.opacity = '1';
+    slider.style.width = `${on.offsetWidth}px`; slider.style.height = `${on.offsetHeight}px`;
+    slider.style.transform = `translate(${on.offsetLeft}px, ${on.offsetTop}px)`;
+    slider.style.borderRadius = getComputedStyle(on).borderRadius;
+  }
+  function sliderFor(box) {
+    if (sliders.has(box)) return;
+    const slider = document.createElement('span');
+    slider.className = 'seg-slider'; slider.style.opacity = '0'; slider.setAttribute('aria-hidden', 'true');
+    box.prepend(slider); box.classList.add('has-slider');
+    sliders.set(box, slider);
+    new ResizeObserver(() => place(box, false)).observe(box);
+    requestAnimationFrame(() => place(box, false));
+  }
+  const watchSegmented = () => document.querySelectorAll('.segmented').forEach(sliderFor);
+
   function setup() {
+    watchSegmented();
+    // a button gets chosen: slide there; a control appears: jump there
+    new MutationObserver(list => {
+      const boxes = new Set();
+      for (const m of list) {
+        const box = m.target.closest?.('.segmented');
+        if (box && sliders.has(box)) boxes.add(box);
+        if (m.attributeName === 'hidden') m.target.querySelectorAll?.('.segmented').forEach(b => sliders.has(b) && requestAnimationFrame(() => place(b, false)));
+      }
+      for (const box of boxes) place(box, true);
+    }).observe(document.body, { attributes: true, subtree: true, attributeFilter: ['aria-pressed', 'hidden'] });
     const screens = [...document.querySelectorAll('.screen')];
     // screens: the page shows one by taking away `hidden`
     const seen = new MutationObserver(list => {
@@ -90,9 +126,11 @@
     // contents refilled while a screen stays open (tabs, lists, the next card)
     const refill = new MutationObserver(list => {
       const done = new Set();
+      watchSegmented();   // controls drawn later (inside the cards setup, the info pages)
       for (const m of list) {
         const el = m.target.nodeType === 1 ? m.target : m.target.parentElement;
         if (!el) continue;
+        if (el.closest?.('.segmented') || [...m.addedNodes].some(n => n.classList?.contains('seg-slider'))) continue;
         const host = STAGGER.map(sel => el.closest(sel)).find(Boolean);
         if (host && !done.has(host) && m.type === 'childList' && host === el) { done.add(host); stagger(host); }
         if (el.matches?.('.side, .quiz-q') && !done.has(el)) { done.add(el); replay(el, 'is-new'); }

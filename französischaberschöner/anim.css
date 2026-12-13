@@ -31,9 +31,18 @@ button:not(:disabled):active { transform: scale(.955); }
 .primary:not(:disabled):hover { box-shadow: 0 6px 20px rgba(0, 0, 0, .2); }
 .step-go:not(:disabled):hover, .quiz-options button:not(:disabled):hover, .choices button:not(:disabled):hover { transform: translateY(-1px); }
 
-/* the tab grid: the chosen tab grows a little and its icon bounces */
-#mode button { transition: transform .2s var(--ease-spring), background-color .25s, box-shadow .25s; }
-#mode button[aria-pressed="true"] { transform: scale(1.03); }
+/* segmented controls (tabs, chapters, Liste | Üben …): one highlight that slides to the chosen button.
+   The JS adds .has-slider and the .seg-slider element; the buttons themselves then stay see-through. */
+.has-slider { position: relative; isolation: isolate; }
+.has-slider > button { position: relative; z-index: 1; }
+.has-slider > button[aria-pressed="true"] { background: transparent !important; box-shadow: none !important; }
+.seg-slider {
+  position: absolute; top: 0; left: 0; z-index: 0; pointer-events: none;
+  background: var(--bg); box-shadow: 0 1px 3px rgba(0, 0, 0, .12), 0 4px 12px rgba(0, 0, 0, .06);
+  transition: transform .38s var(--ease-spring), width .38s var(--ease-spring), height .38s var(--ease-spring), opacity .2s;
+}
+.seg-slider.no-move { transition: none; }
+/* the chosen tab's icon bounces */
 #mode button[aria-pressed="true"] .mode-icon { animation: icon-pop .5s var(--ease-spring); }
 @keyframes icon-pop { 0% { transform: scale(.6) rotate(-12deg); } 60% { transform: scale(1.18) rotate(4deg); } 100% { transform: none; } }
 .segmented button[aria-pressed="true"] { transition: background-color .25s, box-shadow .25s, transform .25s var(--ease-spring); }

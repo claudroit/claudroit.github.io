@@ -101,5 +101,14 @@ pl('fou, folle', 'fous, folles', 'right');
 pl('fou, folle', 'fous', 'fem');
 pl('sympa', 'sympas', 'right');
 pl('l\'autre', 'les autres', 'right');
+// Regeltest: every question is complete, options are distinct, ids unique
+const { QUIZ, QUIZ_TOPICS } = require('./quiz-data.js');
+if (new Set(QUIZ.map(q => q.id)).size !== QUIZ.length) fail('duplicate quiz ids');
+for (const q of QUIZ) {
+  if (!QUIZ_TOPICS[q.topic] || !q.ask || !q.why) fail('quiz incomplete', q.id);
+  if (q.kind === 'mc' && (q.options.length < 2 || new Set(q.options).size !== q.options.length)) fail('quiz options', q.id);
+  if (q.kind === 'type' && !q.ok?.length) fail('quiz answers', q.id);
+  if (q.q && q.q.split('___').length > 2) fail('quiz gap', q.id);
+}
 console.log(WORDS.length, 'words,', bad ? bad + ' failures' : 'all checks pass');
 process.exit(bad ? 1 : 0);

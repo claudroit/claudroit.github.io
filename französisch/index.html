@@ -4,18 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Französisch · Examen 3</title>
-<link rel="stylesheet" href="style.css?v=19">
-<script defer src="words-data.js?v=19"></script>
-<script defer src="pairs-data.js?v=19"></script>
-<script defer src="prep-data.js?v=19"></script>
-<script defer src="plural-data.js?v=19"></script>
-<script defer src="check.js?v=19"></script>
-<script defer src="info-data.js?v=19"></script>
-<script defer src="info.js?v=19"></script>
-<script defer src="cards.js?v=19"></script>
-<script defer src="trainer.js?v=19"></script>
-<script defer src="app.js?v=19"></script>
-<script defer src="backup.js?v=19"></script>
+<link rel="stylesheet" href="style.css?v=20">
+<script defer src="words-data.js?v=20"></script>
+<script defer src="pairs-data.js?v=20"></script>
+<script defer src="prep-data.js?v=20"></script>
+<script defer src="plural-data.js?v=20"></script>
+<script defer src="check.js?v=20"></script>
+<script defer src="info-data.js?v=20"></script>
+<script defer src="info.js?v=20"></script>
+<script defer src="quiz-data.js?v=20"></script>
+<script defer src="quiz.js?v=21"></script>
+<script defer src="cards.js?v=20"></script>
+<script defer src="trainer.js?v=20"></script>
+<script defer src="app.js?v=20"></script>
+<script defer src="backup.js?v=20"></script>
 </head>
 <body>
 <section id="words" class="screen" hidden>
@@ -35,6 +37,7 @@
     <button data-mode="adj">Adjektive</button>
     <button data-mode="boxes">Kästen</button>
     <button data-mode="changes">Änderungen</button>
+    <button data-mode="quiz" class="mode-quiz">Regeltest</button>
   </div>
   <div id="scope" class="segmented verb-track" role="group" aria-label="Kapitel">
     <button data-scope="all">Alle</button>
@@ -170,6 +173,49 @@
     <button id="cards-again" class="primary wide"></button>
     <button id="cards-restart" class="wide cards-restart"></button>
     <button id="cards-done-undo" type="button" class="link small" hidden>↶ Letzte Antwort rückgängig</button>
+  </main>
+</section>
+
+<section id="quiz" class="screen" hidden>
+  <header class="bar">
+    <button id="quiz-back" class="link" title="Der Test wird gespeichert">‹ Pause</button>
+    <span>Regeltest</span>
+    <span id="quiz-progress" class="counts"></span>
+  </header>
+  <div class="ask-track" aria-hidden="true"><div id="quiz-bar" class="ask-bar"></div></div>
+  <main class="card conj-card quiz-card">
+    <div id="quiz-topic" class="meta"></div>
+    <p id="quiz-q" class="side quiz-q" lang="fr"></p>
+    <p id="quiz-ask" class="quiz-ask"></p>
+    <p id="quiz-hint" class="quiz-hint" lang="de" hidden></p>
+    <div id="quiz-options" class="quiz-options"></div>
+    <form id="quiz-form" class="en-form" autocomplete="off" hidden>
+      <label for="quiz-input" class="visually-hidden">Antwort</label>
+      <input id="quiz-input" class="conj-input en-input" lang="fr" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Antwort …">
+    </form>
+    <div id="quiz-accents" class="accents" aria-label="Sonderzeichen" hidden><button type="button">é</button><button type="button">è</button><button type="button">ê</button><button type="button">à</button><button type="button">â</button><button type="button">ç</button><button type="button">î</button><button type="button">ô</button><button type="button">û</button><button type="button">œ</button><button type="button">’</button></div>
+    <div id="quiz-result" class="quiz-result" hidden>
+      <p id="quiz-verdict" class="verdict conj-verdict" aria-live="polite"></p>
+      <p id="quiz-answer" class="en-answer" lang="fr" hidden></p>
+      <p id="quiz-why" class="quiz-why"></p>
+    </div>
+  </main>
+  <footer class="actions">
+    <button id="quiz-go" class="primary" type="button">Prüfen</button>
+  </footer>
+</section>
+
+<section id="quiz-done" class="screen" hidden>
+  <header class="bar">
+    <button id="quiz-done-back" class="link">‹ Übersicht</button>
+    <span></span><span></span>
+  </header>
+  <main class="quiz-done">
+    <h2 id="quiz-done-title"></h2>
+    <p id="quiz-done-text" class="quiet"></p>
+    <div id="quiz-done-list"></div>
+    <button id="quiz-again" class="primary wide" type="button"></button>
+    <button id="quiz-restart" class="wide quiz-secondary" type="button">Ganzer Test nochmal</button>
   </main>
 </section>
 

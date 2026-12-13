@@ -15,7 +15,8 @@ function initWords({ $, getState, save, show }) {
   const restoreEntry = (id, sc, prev) => { const s = entries(sc); if (s) { s[id] = prev; save(); } };
   const cards = initCards({ $, getState, save, show, back: () => open(), markKnown, restoreEntry });
   const info = initInfo({ $ });
-  const INFO_TABS = { adj: 'Adjektiv → Nomen', boxes: 'Kästen aus dem Buch', changes: 'Was sich geändert hat' };
+  const quiz = initQuiz({ $, getState, save, show, back: () => open() });
+  const INFO_TABS = { adj: 'Adjektiv → Nomen', boxes: 'Kästen aus dem Buch', changes: 'Was sich geändert hat', quiz: 'Probetest zu den Regeln' };
   const SCOPES = {
     all: { note: 'Examen 3: TSW 3.6, 4.1 und 4.2 (bis S. 64)', list: 'Alle Wörter' },
     '3.6': { note: '', list: 'Alle Wörter aus 3.6' },
@@ -302,7 +303,7 @@ function initWords({ $, getState, save, show }) {
     // Adjektive, Kästen, Änderungen: pages to read, no exercise
     $('#scope-note').hidden = !!infoTab;
     $('#info').hidden = !infoTab;
-    if (infoTab) info.render(infoTab);
+    if (infoTab) infoTab === 'quiz' ? quiz.render() : info.render(infoTab);
     $('#cards-setup').hidden = !isCards;
     // the cards read the progress of this chapter, they never change it
     if (isCards) cards.render({

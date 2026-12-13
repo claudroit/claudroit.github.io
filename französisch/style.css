@@ -292,3 +292,33 @@ h2 { font-size: 22px; font-weight: 650; margin: 0 0 4px; }
 .cards-links #cards-end { margin-left: auto; }
 #cards-done-undo { margin-top: 4px; }
 #cards-start:not(.primary) { background: var(--faint); font-weight: 600; }
+
+/* Regeltest */
+#mode .mode-quiz { grid-column: 1 / -1; font-weight: 600; }
+.quiz-topics { display: flex; flex-wrap: wrap; gap: 8px; }
+.quiz-topics button { padding: 8px 12px; border-radius: 999px; border: 1.5px solid var(--line); font-size: 14px; }
+.quiz-topics button span { color: var(--soft); font-size: 12px; margin-left: 4px; }
+.quiz-topics button[aria-pressed="true"] { border-color: var(--ink); background: var(--faint); font-weight: 600; }
+.quiz-secondary { background: var(--faint); font-weight: 600; }
+#quiz-start, #quiz-again, #quiz-restart { align-self: stretch; }
+#quiz-start:disabled { opacity: 0.45; cursor: default; }
+.quiz-card { gap: 6px; }
+.quiz-q { margin: 6px 0 0; font-size: 24px; }
+.quiz-gap { display: inline-block; min-width: 2.5em; border-bottom: 2px solid var(--ink); color: transparent; line-height: 1; }
+.quiz-ask { margin: 8px 0 0; font-weight: 600; }
+.quiz-hint { margin: 0; color: var(--soft); }
+.quiz-options { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; }
+.quiz-options button { padding: 14px 12px; border-radius: 12px; background: var(--faint); font-size: 18px; font-weight: 600; border: 2px solid transparent; }
+.quiz-options button:disabled { cursor: default; opacity: 0.5; }
+.quiz-options button[data-result="right"] { color: var(--good); border-color: var(--good); opacity: 1; }
+.quiz-options button[data-result="wrong"] { color: var(--bad); border-color: var(--bad); text-decoration: line-through; opacity: 1; }
+.quiz-result { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 14px; }
+.quiz-why { margin: 0; padding: 10px 14px; border-radius: 10px; background: var(--faint); font-size: 15px; line-height: 1.5; max-width: 32em; text-align: left; }
+#quiz-go { width: 100%; padding: 14px; }
+.quiz-done { flex: 1; display: flex; flex-direction: column; gap: 10px; padding-top: 24px; }
+.quiz-done h2 { text-align: center; }
+.quiz-done > p { text-align: center; }
+#quiz-done-list { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 10px; }
+.quiz-miss { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 10px; background: var(--faint); }
+.quiz-miss-q b { color: var(--good); }
+.quiz-miss-why { color: var(--soft); font-size: 14px; }

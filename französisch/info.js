@@ -48,8 +48,43 @@ function initInfo({ $ }) {
       <p class="chg-row">${esc(c.unchanged)}</p>`;
   }
 
+  // Gegenteile: every pair once, in book order, searchable
+  function opposites() {
+    const q = fold(($('#info-search')?.value || '').trim());
+    const seen = new Set(), pairs = [];
+    for (const p of PAIRS.ant) for (const b of p.answers) {
+      const [x, y] = p.prompt.n < b.n ? [p.prompt, b] : [b, p.prompt];
+      const key = x.id + '|' + y.id;
+      if (!seen.has(key)) { seen.add(key); pairs.push([x, y]); }
+    }
+    pairs.sort((a, b) => a[0].n - b[0].n || a[1].n - b[1].n);
+    const rows = pairs.filter(([x, y]) => !q || fold([x.fr, x.de, y.fr, y.de].join(' ')).includes(q));
+    let html = '', group = '';
+    for (const [x, y] of rows) {
+      if (x.group !== group) { group = x.group; html += `<h3 class="wsec">${esc(group)} · ${esc(CHAPTERS[group])}</h3>`; }
+      html += `<div class="adj-row">
+        <div><span lang="fr" class="adj-fr">${esc(label(x.fr))}</span><span class="adj-de">${esc(x.de)}</span></div>
+        <span class="adj-arrow" aria-hidden="true">↔</span>
+        <div><span lang="fr" class="adj-fr">${esc(label(y.fr))}</span><span class="adj-de">${esc(y.de)}</span></div>
+      </div>`;
+    }
+    return { count: pairs.length, html: html || '<p class="quiet small">Nichts gefunden.</p>' };
+  }
+  const fold = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
   function render(tab) {
     const el = $('#info');
+    // the search text belongs to its tab
+    if (el.dataset.tab !== tab) { const old = $('#info-search'); if (old) old.value = ''; el.dataset.tab = tab; }
+    if (tab === 'antlist') {
+      const keep = $('#info-search')?.value || '';
+      const o = opposites();
+      el.innerHTML = `<p class="quiet small">${o.count} Gegenteil-Paare aus 3.6, 4.1 und 4.2. Unter „Üben“ wird jedes Paar in beide Richtungen abgefragt.</p>
+        <input id="info-search" class="conj-input list-search" type="search" placeholder="Wort suchen …" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(keep)}">
+        <div id="info-list">${o.html}</div>`;
+      $('#info-search').oninput = () => { $('#info-list').innerHTML = opposites().html; };
+      return;
+    }
     if (tab === 'adj') {
       const keep = $('#info-search')?.value || '';
       const a = adjectives();

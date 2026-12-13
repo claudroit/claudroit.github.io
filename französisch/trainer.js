@@ -17,7 +17,9 @@ function initWords({ $, getState, save, show }) {
   const info = initInfo({ $ });
   const quiz = initQuiz({ $, getState, save, show, back: () => open() });
   const vconj = initVconj({ $, getState, save, show, back: () => open() });
-  const INFO_TABS = { vconj: 'Präsens: alle sechs Formen', adj: 'Adjektiv → Nomen', boxes: 'Kästen aus dem Buch', changes: 'Was sich geändert hat', quiz: 'Probetest zu den Regeln' };
+  // tabs with a list and an exercise: [the list page, the exercise] – the tab opens on the list
+  const SWITCH = { adj: ['adj', 'adjn'], ant: ['antlist', 'ant'] };
+  const INFO_TABS = { vconj: 'Präsens: alle sechs Formen', adj: 'Adjektiv → Nomen', antlist: 'Wort ↔ Gegenteil', boxes: 'Kästen aus dem Buch', changes: 'Was sich geändert hat', quiz: 'Probetest zu den Regeln' };
   const SCOPES = {
     all: { note: 'Examen 3: TSW 3.6, 4.1 und 4.2 (bis S. 64)', list: 'Alle Wörter' },
     '3.6': { note: '', list: 'Alle Wörter aus 3.6' },
@@ -299,10 +301,10 @@ function initWords({ $, getState, save, show }) {
     const mode = isCards || infoTab ? getState().tab : modeOf(scope());
     for (const b of document.querySelectorAll('#scope button')) b.setAttribute('aria-pressed', b.dataset.scope === scope());
     // the adjective exercise belongs to the „Adjektive“ tab: same tab, switch between list and exercise
-    const tabOf = mode === 'adjn' ? 'adj' : mode;
+    const tabOf = Object.keys(SWITCH).find(k => SWITCH[k].includes(mode)) || mode;
     for (const b of document.querySelectorAll('#mode button')) b.setAttribute('aria-pressed', b.dataset.mode === tabOf);
-    $('#adj-switch').hidden = tabOf !== 'adj';
-    for (const b of document.querySelectorAll('#adj-switch button')) b.setAttribute('aria-pressed', b.dataset.v === (mode === 'adjn' ? 'practice' : 'list'));
+    $('#list-switch').hidden = !SWITCH[tabOf];
+    for (const b of document.querySelectorAll('#list-switch button')) b.setAttribute('aria-pressed', b.dataset.v === (SWITCH[tabOf] && mode === SWITCH[tabOf][1] ? 'practice' : 'list'));
     $('#scope').hidden = mode !== 'words' && mode !== 'cards';
     // Karteikarten: the chapter row and the card settings instead of the three steps
     for (const el of [$('#summary'), $('.steps-list'), $('.verb-list')]) el.hidden = isCards || !!infoTab;
@@ -392,14 +394,19 @@ function initWords({ $, getState, save, show }) {
     const st = getState();
     const chapter = CHAPTERS.includes(st.chapter) ? st.chapter : 'all';
     const m = b.dataset.mode;
+    // Adjektive and Gegenteile open on their list; Liste | Üben switches inside the tab
+    if (SWITCH[m]) { st.tab = SWITCH[m][0]; save(); open(); return; }
     st.tab = m === 'cards' || INFO_TABS[m] ? m : null;
     // the info tabs keep the exercise that was open, so „Vokabeln“ etc. come back to it
     if (!INFO_TABS[m]) st.scope = m === 'words' || m === 'cards' ? chapter : m;
     save(); open();
   };
-  for (const b of document.querySelectorAll('#adj-switch button')) b.onclick = () => {
+  for (const b of document.querySelectorAll('#list-switch button')) b.onclick = () => {
     const st = getState();
-    if (b.dataset.v === 'list') st.tab = 'adj'; else { st.tab = null; st.scope = 'adjn'; }
+    const mode = INFO_TABS[st.tab] ? st.tab : modeOf(scope());
+    const pair = Object.values(SWITCH).find(p => p.includes(mode));
+    if (!pair) return;
+    if (b.dataset.v === 'list') st.tab = pair[0]; else { st.tab = null; st.scope = pair[1]; }
     save(); open();
   };
   $('#go-first').onclick = startFirst;

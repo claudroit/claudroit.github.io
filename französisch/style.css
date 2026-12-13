@@ -333,3 +333,5 @@ h2 { font-size: 22px; font-weight: 650; margin: 0 0 4px; }
 .vc-row.kann .vinf { color: var(--good); font-weight: 600; }
 .vc-row.lernen .vinf { color: var(--bad); font-weight: 600; }
 .vc-row .vinf { font-weight: 600; }
+.adj-switch { align-self: stretch; display: grid; grid-template-columns: 1fr 1fr; }
+.adj-switch button { font-size: 14px; padding: 7px; }

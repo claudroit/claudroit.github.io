@@ -118,5 +118,20 @@ for (const v of VCONJ) {
 }
 if (new Set(VCONJ.map(v => v.id)).size !== VCONJ.length) fail('vconj duplicate');
 console.log(VCONJ.length, 'verbs');
+// Adjektiv → Nomen: the noun as written is right, without article it is only nearly right, the adjective is not right
+const { ADJ_NOUNS } = INFO;
+for (const a of ADJ_NOUNS) {
+  const [main, ...others] = a.answers;
+  if (checkFr(main, shownFr(a.fr), others, WORDS).result !== 'right') fail('adjn own', a.id, a.fr);
+  if (checkFr(main, a.promptText, others, WORDS).result === 'right') fail('adjn self', a.id);
+}
+const an = (adj, typed, want) => { const a = ADJ_NOUNS.find(x => x.promptText === adj); const r = checkFr(a.answers[0], typed, [], WORDS).result; if (r !== want) fail('adjn', adj, typed, r, 'want', want); };
+an('généreux, généreuse', 'la générosité', 'right');
+an('généreux, généreuse', 'générosité', 'article');
+an('généreux, généreuse', 'la generosite', 'accent');
+an('ouvert, ouverte', "l'ouverture", 'right');
+an('ouvert, ouverte', "l'ouverture d'esprit", 'right');
+an('honnête', "l'honnêteté", 'right');
+console.log(ADJ_NOUNS.length, 'adjective → noun cards');
 console.log(WORDS.length, 'words,', bad ? bad + ' failures' : 'all checks pass');
 process.exit(bad ? 1 : 0);

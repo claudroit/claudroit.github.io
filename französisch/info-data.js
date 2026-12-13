@@ -181,4 +181,12 @@ const CHANGES = {
   unchanged: 'Alle anderen Wörter stimmen mit den Fotos und der digitalen Version des Buches überein (3.6: S. 53–57, 4.1: S. 58–61, 4.2: S. 61–64), auch die Kästen. S. 65, 66 und „Gefühle und Stimmung“ (brutal, inhumain …) kommen nicht in den Test.',
 };
 
-if (typeof module !== 'undefined') module.exports = { BOXES, ADJECTIVES, CHANGES };
+// the exercise „Adjektive → Üben“: the adjective is shown, the noun (with its article) is typed. Only adjectives with a noun.
+const ADJ_NOUNS = ADJECTIVES.filter(a => a.noun).map((a, i) => ({
+  id: 'adjn-' + a.word.id, n: i + 1, group: a.word.group, section: a.word.section,
+  prompt: a.word, promptText: a.word.fr.split(';')[0].replace(/\s*\((?:m|f|mf|pl|mpl|fpl)\)/g, '').trim(),
+  // „l'ouverture d'esprit“ also counts as just „l'ouverture“
+  answers: [{ fr: a.noun, also: /d'esprit$/.test(a.noun) ? [a.noun.replace(/ \(f\) d'esprit$/, ''), a.noun.replace(/ \(f\)/, '')] : undefined }],
+  fr: a.noun, de: a.word.de, inBook: a.inBook,
+}));
+if (typeof module !== 'undefined') module.exports = { BOXES, ADJECTIVES, CHANGES, ADJ_NOUNS };

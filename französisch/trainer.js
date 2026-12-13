@@ -25,6 +25,7 @@ function initWords({ $, getState, save, show }) {
     '4.2': { note: 'Nur bis und mit S. 64.', list: 'Alle Wörter aus 4.2' },
     syn: { note: 'Zum französischen Wort ein Synonym (gleiche Bedeutung) aus 3.6, 4.1 und 4.2 schreiben.', list: 'Alle Synonyme', items: PAIRS.syn, sub: 'Wort → Synonym', ask: 'Synonym', placeholder: 'Synonym …' },
     ant: { note: 'Zum französischen Wort das Gegenteil aus 3.6, 4.1 und 4.2 schreiben.', list: 'Alle Gegenteile', items: PAIRS.ant, sub: 'Wort → Gegenteil', ask: 'Gegenteil', placeholder: 'Gegenteil …' },
+    adjn: { note: 'Zum Adjektiv das Nomen mit Artikel schreiben (z. B. généreux → la générosité). Nur Adjektive, die ein gängiges Nomen haben.', list: 'Alle Adjektive mit Nomen', items: ADJ_NOUNS, sub: 'Adjektiv → Nomen', ask: 'Nomen', placeholder: 'Nomen mit Artikel …', self: 'Das ist das Adjektiv. Gesucht ist das Nomen.' },
     plu: { note: 'Die Wörter aus 3.6, 4.1 und 4.2, deren Plural im Buch steht: zum Singular den Plural schreiben.', list: 'Alle Plurale', items: PLURALS, sub: 'Singular → Plural', ask: 'Plural', placeholder: 'Plural …', self: 'Das ist der Singular. Gesucht ist der Plural.' },
     prep: { note: 'Welche Präposition gehört in die Lücke: à, de oder keine (–)? Verben aus 3.6, 4.1 und 4.2.', list: 'Alle Präpositionen', items: PREPS, sub: 'à, de oder –' },
   };
@@ -32,7 +33,7 @@ function initWords({ $, getState, save, show }) {
   const modeOf = sc => (SCOPES[sc].items ? sc : 'words');
   const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const byId = new Map([...WORDS, ...PAIRS.syn, ...PAIRS.ant, ...PREPS, ...PLURALS].map(w => [w.id, w]));
+  const byId = new Map([...WORDS, ...PAIRS.syn, ...PAIRS.ant, ...PREPS, ...PLURALS, ...ADJ_NOUNS].map(w => [w.id, w]));
   // what the card asks for and what counts: a word's own entry, or (synonyms, opposites) its partners
   const answersOf = w => w.answers || [w, ...(sameDe.get(w.de) || []).filter(x => x !== w)];
   // plural cards show only the plural as the answer and the singular as the question (the book entry holds both)
@@ -297,7 +298,11 @@ function initWords({ $, getState, save, show }) {
     const infoTab = INFO_TABS[getState().tab] ? getState().tab : null;
     const mode = isCards || infoTab ? getState().tab : modeOf(scope());
     for (const b of document.querySelectorAll('#scope button')) b.setAttribute('aria-pressed', b.dataset.scope === scope());
-    for (const b of document.querySelectorAll('#mode button')) b.setAttribute('aria-pressed', b.dataset.mode === mode);
+    // the adjective exercise belongs to the „Adjektive“ tab: same tab, switch between list and exercise
+    const tabOf = mode === 'adjn' ? 'adj' : mode;
+    for (const b of document.querySelectorAll('#mode button')) b.setAttribute('aria-pressed', b.dataset.mode === tabOf);
+    $('#adj-switch').hidden = tabOf !== 'adj';
+    for (const b of document.querySelectorAll('#adj-switch button')) b.setAttribute('aria-pressed', b.dataset.v === (mode === 'adjn' ? 'practice' : 'list'));
     $('#scope').hidden = mode !== 'words' && mode !== 'cards';
     // Karteikarten: the chapter row and the card settings instead of the three steps
     for (const el of [$('#summary'), $('.steps-list'), $('.verb-list')]) el.hidden = isCards || !!infoTab;
@@ -390,6 +395,11 @@ function initWords({ $, getState, save, show }) {
     st.tab = m === 'cards' || INFO_TABS[m] ? m : null;
     // the info tabs keep the exercise that was open, so „Vokabeln“ etc. come back to it
     if (!INFO_TABS[m]) st.scope = m === 'words' || m === 'cards' ? chapter : m;
+    save(); open();
+  };
+  for (const b of document.querySelectorAll('#adj-switch button')) b.onclick = () => {
+    const st = getState();
+    if (b.dataset.v === 'list') st.tab = 'adj'; else { st.tab = null; st.scope = 'adjn'; }
     save(); open();
   };
   $('#go-first').onclick = startFirst;

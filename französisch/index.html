@@ -4,22 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Französisch · Examen 3</title>
-<link rel="stylesheet" href="style.css?v=25">
-<script defer src="words-data.js?v=25"></script>
-<script defer src="pairs-data.js?v=25"></script>
-<script defer src="prep-data.js?v=25"></script>
-<script defer src="plural-data.js?v=25"></script>
-<script defer src="check.js?v=25"></script>
-<script defer src="info-data.js?v=25"></script>
-<script defer src="info.js?v=26"></script>
-<script defer src="quiz-data.js?v=25"></script>
-<script defer src="quiz.js?v=25"></script>
-<script defer src="vconj-data.js?v=25"></script>
-<script defer src="vconj.js?v=25"></script>
-<script defer src="cards.js?v=25"></script>
-<script defer src="trainer.js?v=25"></script>
-<script defer src="app.js?v=25"></script>
-<script defer src="backup.js?v=25"></script>
+<link rel="stylesheet" href="style.css?v=28">
+<script defer src="words-data.js?v=27"></script>
+<script defer src="pairs-data.js?v=27"></script>
+<script defer src="prep-data.js?v=27"></script>
+<script defer src="plural-data.js?v=27"></script>
+<script defer src="check.js?v=27"></script>
+<script defer src="info-data.js?v=27"></script>
+<script defer src="info.js?v=27"></script>
+<script defer src="quiz-data.js?v=27"></script>
+<script defer src="quiz.js?v=27"></script>
+<script defer src="vconj-data.js?v=27"></script>
+<script defer src="vconj.js?v=27"></script>
+<script defer src="cards.js?v=27"></script>
+<script defer src="trainer.js?v=27"></script>
+<script defer src="app.js?v=27"></script>
+<script defer src="backup.js?v=27"></script>
 </head>
 <body>
 <section id="words" class="screen" hidden>
@@ -30,17 +30,17 @@
   </header>
   <div class="top"><h1>Examen 3 Vokabeln</h1><span id="mode-sub" class="sub">Deutsch → Französisch</span></div>
   <div id="mode" class="segmented verb-track" role="group" aria-label="Übung">
-    <button data-mode="words">Vokabeln</button>
-    <button data-mode="syn">Synonyme</button>
-    <button data-mode="ant">Gegenteile</button>
-    <button data-mode="prep">à / de</button>
-    <button data-mode="plu">Plural</button>
-    <button data-mode="vconj">Verben</button>
-    <button data-mode="cards">Karten</button>
-    <button data-mode="adj">Adjektive</button>
-    <button data-mode="boxes">Kästen</button>
-    <button data-mode="changes">Änderungen</button>
-    <button data-mode="quiz" class="mode-quiz">Regeltest</button>
+    <button data-mode="words"><svg class="mode-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg><span>Vokabeln</span></button>
+    <button data-mode="syn"><svg class="mode-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14"/><path d="M5 15h14"/></svg><span>Synonyme</span></button>
+    <button data-mode="ant"><svg class="mode-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 3-4 4 4 4"/><path d="M4 7h16"/><path d="m16 13 4 4-4 4"/><path d="M20 17H4"/></svg><span>Gegenteile</span></button>
+    <button data-mode="prep"><svg class="mode-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4"/><path d="M18 12h4"/><rect x="8.5" y="7" width="7" height="10" rx="1.5" stroke-dasharray="2.2 2"/></svg><span>à / de</span></button>
+    <button data-mode="plu"><svg class="mode-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="9" width="6" height="6" rx="1.2"/><path d="M10 12h4"/><path d="m12.5 10 2 2-2 2"/><rect x="16.5" y="4.5" width="5.5" height="5.5" rx="1.2"/><rect x="16.5" y="14" width="5.5" height="5.5" rx="1.2"/></svg><span>Plural</span></button>
+    <button data-mode="vconj"><svg class="mode-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6"/><path d="M14 6h6"/><path d="M4 12h6"/><path d="M14 12h6"/><path d="M4 18h6"/><path d="M14 18h6"/></svg><span>Verben</span></button>
+    <button data-mode="cards"><svg class="mode-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="14" height="14" rx="2"/><path d="M3 8v11a2 2 0 0 0 2 2h11"/></svg><span>Karten</span></button>
+    <button data-mode="adj"><svg class="mode-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg><span>Adjektive</span></button>
+    <button data-mode="boxes"><svg class="mode-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v4"/><path d="M12 14h.01"/></svg><span>Kästen</span></button>
+    <button data-mode="changes"><svg class="mode-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg><span>Änderungen</span></button>
+    <button data-mode="quiz" class="mode-quiz"><svg class="mode-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg><span>Regeltest</span></button>
   </div>
   <div id="list-switch" class="segmented verb-track adj-switch" role="group" aria-label="Liste oder Üben" hidden><button data-v="list">Liste</button><button data-v="practice">Üben</button></div>
   <div id="scope" class="segmented verb-track" role="group" aria-label="Kapitel">

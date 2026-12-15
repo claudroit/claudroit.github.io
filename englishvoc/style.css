@@ -380,9 +380,10 @@ h2 { font-size: 22px; font-weight: 650; margin: 0 0 4px; }
 .cards-links #card-star { grid-column: 2; }
 .cards-links #cards-end { grid-column: 3; justify-self: end; margin-left: 0; }
 .card-starred { color: var(--star); }
-.list-tools { display: flex; gap: 8px; align-items: stretch; }
-.list-tools .list-search { flex: 1; min-width: 0; }
-.list-star { display: inline-flex; align-items: center; gap: 4px; padding: 0 12px; border-radius: 10px; background: var(--faint); color: var(--soft); font-weight: 600; font-size: 14px; }
+/* the star filter sits beside the search field: same height, same box */
+.list-tools { display: flex; gap: 8px; align-items: stretch; margin: 8px 0 4px; }
+.list-tools .list-search { flex: 1; min-width: 0; margin: 0; }
+.list-star { display: inline-flex; align-items: center; gap: 4px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--faint); color: var(--soft); font-weight: 600; font-size: 15px; }
 .list-star svg { width: 17px; height: 17px; }
 .list-star[aria-pressed="true"] svg { fill: currentColor; }
 .wrow { grid-template-columns: 2.2em minmax(0, 1fr) minmax(0, 1fr) 30px; }

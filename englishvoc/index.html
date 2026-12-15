@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>English · Vocabulary Test 2</title>
+<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="anim.css?v=1">
+<script defer src="words-data.js?v=1"></script>
+<script defer src="check.js?v=1"></script>
+<script defer src="sim-data.js?v=1"></script>
+<script defer src="sim.js?v=1"></script>
+<script defer src="cards.js?v=1"></script>
+<script defer src="trainer.js?v=1"></script>
+<script defer src="app.js?v=1"></script>
+<script defer src="backup.js?v=1"></script>
+<script defer src="anim.js?v=1"></script>
+</head>
+<body>
+<section id="words" class="screen" hidden>
+  <header class="bar">
+    <span></span>
+    <span>English</span>
+    <span></span>
+  </header>
+  <div class="top"><h1>Vocabulary Test 2</h1><span id="mode-sub" class="sub">Deutsch → Englisch</span></div>
+  <div id="mode" class="segmented verb-track" role="group" aria-label="Übung">
+    <button data-mode="words"><svg class="mode-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg><span>Vokabeln</span></button>
+    <button data-mode="sim"><svg class="mode-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg><span>Ähnlich</span></button>
+    <button data-mode="cards"><svg class="mode-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="14" height="14" rx="2"/><path d="M3 8v11a2 2 0 0 0 2 2h11"/></svg><span>Karten</span></button>
+  </div>
+  <div id="scope" class="segmented verb-track" role="group" aria-label="Teil">
+    <button data-scope="all">Alle</button>
+    <button data-scope="NEFUI 2">NEFUI 2</button>
+    <button data-scope="WIC">WIC</button>
+  </div>
+  <p id="scope-note" class="quiet small"></p>
+  <div id="info" class="info" hidden></div>
+  <div id="cards-setup" class="cards-setup" hidden>
+    <div id="cards-resume" class="cards-resume" hidden>
+      <div class="cards-resume-head"><strong>Angefangene Runde</strong><span id="cards-resume-what" class="quiet small"></span></div>
+      <div class="cards-resume-track" aria-hidden="true"><div id="cards-resume-bar"></div></div>
+      <span id="cards-resume-where" class="small"></span>
+      <div class="cards-resume-buttons"><button id="cards-continue" class="primary" type="button">Weiter</button><button id="cards-discard" class="link small" type="button">Verwerfen</button></div>
+    </div>
+    <h2 id="cards-new-title" class="cards-new-title">Neue Runde</h2>
+    <div class="setting"><span>Karten</span><div id="cards-set" class="segmented" role="group" aria-label="Welche Karten"><button data-v="all">Alle</button><button data-v="practice">Üben</button><button data-v="test">Abschlusstest</button></div></div>
+    <p id="cards-set-note" class="quiet small" hidden></p>
+    <div class="setting"><span>Modus</span><div id="cards-mode" class="segmented" role="group" aria-label="Modus"><button data-v="flip">Normal</button><button data-v="check">Wusste ich?</button><button data-v="count">Üben zählt</button></div></div>
+    <div class="setting"><span>Mischen</span><div id="cards-shuffle" class="segmented" role="group" aria-label="Mischen"><button data-v="false">Aus</button><button data-v="true">An</button></div></div>
+    <div class="setting"><span>Vorderseite</span><div id="cards-front" class="segmented" role="group" aria-label="Vorderseite"><button data-v="de">Deutsch</button><button data-v="en">Englisch</button></div></div>
+    <p id="cards-mode-note" class="quiet small"></p>
+    <button id="cards-start" class="primary wide"></button>
+    <p id="cards-start-note" class="quiet small" hidden>Eine neue Runde ersetzt die angefangene.</p>
+  </div>
+  <div id="summary" class="verb-summary"></div>
+  <ol class="steps-list">
+    <li class="step">
+      <div class="step-text"><strong>Erster Durchgang</strong><span id="step-first"></span></div>
+      <div class="step-buttons">
+        <button id="go-first" class="step-go"></button>
+        <button id="skip-first" class="step-skip link small">Überspringen</button>
+      </div>
+    </li>
+    <li class="step">
+      <div class="step-text"><strong>Üben</strong><span id="step-practice"></span></div>
+      <button id="go-practice" class="step-go"></button>
+    </li>
+    <li class="step">
+      <div class="step-text"><strong>Abschlusstest</strong><span id="step-test"></span><span id="tests" class="step-note"></span></div>
+      <button id="go-test" class="step-go"></button>
+    </li>
+  </ol>
+  <details class="verb-list"><summary id="list-label">Alle Wörter</summary>
+    <label for="list-search" class="visually-hidden">Wörter suchen</label>
+    <input id="list-search" class="conj-input list-search" type="search" placeholder="Englisch oder Deutsch suchen …" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div id="word-list"></div>
+  </details>
+  <div class="backup">
+    <h2>Fortschritt sichern</h2>
+    <p class="quiet small">Als Datei speichern oder als Text kopieren, z. B. für ein anderes Gerät. Beim Importieren wird der Fortschritt in diesem Browser ersetzt.</p>
+    <div class="backup-row">
+      <button id="backup-export" type="button">Exportieren</button>
+      <button id="backup-import" type="button">Importieren</button>
+      <input id="backup-file" type="file" accept=".json,application/json,text/plain" hidden>
+    </div>
+    <div class="backup-row small">
+      <button id="backup-copy" type="button" class="link">Als Text kopieren</button>
+      <button id="backup-paste" type="button" class="link">Text einfügen</button>
+      <button id="backup-undo" type="button" class="link" hidden>Letzten Import rückgängig</button>
+    </div>
+    <p id="backup-status" class="quiet small" role="status"></p>
+  </div>
+</section>
+
+<section id="ask" class="screen" hidden>
+  <header class="bar">
+    <button id="ask-back" class="link">‹ Wörter</button>
+    <span id="ask-mode"></span>
+    <span id="ask-progress" class="counts"></span>
+  </header>
+  <div class="ask-track" aria-hidden="true"><div id="ask-bar" class="ask-bar"></div></div>
+  <main class="card conj-card">
+    <div id="ask-meta" class="meta"></div>
+    <div id="ask-de" class="side" lang="de"></div>
+        <form id="ask-form" class="en-form" autocomplete="off">
+      <label for="ask-input" class="visually-hidden">Auf Englisch</label>
+      <input id="ask-input" class="conj-input en-input" lang="en" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Auf Englisch …">
+    </form>
+    <p id="ask-verdict" class="verdict conj-verdict" aria-live="polite"></p>
+    <div id="ask-result" class="en-result" hidden>
+      <div id="ask-diff" class="diff" hidden>
+        <span class="who">Du</span><span id="diff-typed" class="line" lang="en"></span>
+        <span class="who">Liste</span><span id="diff-book" class="line" lang="en"></span>
+      </div>
+      <p id="ask-answer" class="en-answer" lang="en"></p>
+      <p id="ask-other" class="en-other" hidden></p>
+    </div>
+  </main>
+  <footer class="actions">
+    <button id="ask-override" class="link small override" type="button" hidden>Ich hatte es richtig</button>
+    <button id="ask-go" class="primary">Prüfen</button>
+  </footer>
+</section>
+
+<section id="cards" class="screen" hidden>
+  <header class="bar">
+    <button id="cards-back" class="link" title="Die Runde wird gespeichert">‹ Pause</button>
+    <span id="cards-title"></span>
+    <span id="cards-progress" class="counts"></span>
+  </header>
+  <div class="ask-track" aria-hidden="true"><div id="cards-bar" class="ask-bar"></div></div>
+  <div id="cards-tally" class="cards-tally" hidden><span class="tally-no">✗ <b id="cards-unknown">0</b></span><span class="tally-yes">✓ <b id="cards-known">0</b></span></div>
+  <main class="card cards-stage">
+    <button id="card" class="flashcard" type="button">
+      <span class="card-top"><span id="card-side" class="card-side"></span><span id="card-meta" class="meta"></span></span>
+      <span id="card-text" class="side"></span>
+      <span id="card-also" class="card-also" hidden></span>
+      <span id="card-hint" class="quiet small"></span>
+    </button>
+  </main>
+  <footer class="actions">
+    <div id="cards-flip-nav" class="cards-row"><button id="cards-prev" type="button">‹ Zurück</button><button id="cards-next" type="button" class="primary">Weiter ›</button></div>
+    <button id="cards-turn" class="primary cards-full" type="button">Umdrehen</button>
+    <div id="cards-grade" class="cards-row"><button id="cards-no" type="button" class="cards-no">✗ Wusste ich nicht</button><button id="cards-yes" type="button" class="cards-yes">✓ Wusste ich</button></div>
+    <div class="cards-links"><button id="cards-undo" type="button" class="link small" hidden>↶ Rückgängig</button><button id="cards-end" type="button" class="link small">Runde beenden</button></div>
+  </footer>
+</section>
+
+<section id="cards-done" class="screen" hidden>
+  <header class="bar">
+    <button id="cards-done-back" class="link">‹ Übersicht</button>
+    <span></span><span></span>
+  </header>
+  <main class="center">
+    <h2 id="cards-done-title"></h2>
+    <p id="cards-done-text" class="quiet"></p>
+    <div id="cards-done-list" class="chips"></div>
+    <button id="cards-again" class="primary wide"></button>
+    <button id="cards-restart" class="wide cards-restart"></button>
+    <button id="cards-done-undo" type="button" class="link small" hidden>↶ Letzte Antwort rückgängig</button>
+  </main>
+</section>
+
+<section id="sim" class="screen" hidden>
+  <header class="bar">
+    <button id="sim-back" class="link" title="Dein Stand bleibt gespeichert">‹ Pause</button>
+    <span id="sim-mode"></span>
+    <span id="sim-progress" class="counts"></span>
+  </header>
+  <div class="ask-track" aria-hidden="true"><div id="sim-bar" class="ask-bar"></div></div>
+  <main class="card conj-card">
+    <div id="sim-count" class="meta"></div>
+    <div id="sim-title" class="side"></div>
+    <form id="sim-form" class="sim-form" autocomplete="off"></form>
+    <p id="sim-verdict" class="verdict conj-verdict" aria-live="polite"></p>
+  </main>
+  <footer class="actions">
+    <button id="sim-go" class="primary">Prüfen</button>
+  </footer>
+</section>
+
+<section id="sim-done" class="screen" hidden>
+  <header class="bar">
+    <button id="sim-done-back" class="link">‹ Übersicht</button>
+    <span></span><span></span>
+  </header>
+  <main class="center">
+    <h2 id="sim-done-title"></h2>
+    <p id="sim-done-text" class="quiet"></p>
+    <div id="sim-done-list" class="chips"></div>
+    <button id="sim-done-next" class="primary wide"></button>
+  </main>
+</section>
+
+<section id="done" class="screen" hidden>
+  <header class="bar">
+    <button class="link" data-to-words>‹ Wörter</button>
+    <span></span><span></span>
+  </header>
+  <main class="center">
+    <h2 id="done-title"></h2>
+    <p id="done-text" class="quiet"></p>
+    <div id="done-list" class="chips"></div>
+    <button id="done-next" class="primary wide"></button>
+  </main>
+</section>
+<p id="storage-status" class="storage-status" role="status">Fortschritt wird nur in diesem Browser gespeichert.</p>
+</body>
+</html>

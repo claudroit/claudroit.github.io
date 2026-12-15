@@ -13,8 +13,7 @@ function initWords({ $, getState, save, show }) {
   };
   const restoreEntry = (id, sc, prev) => { const s = entries(sc); if (s) { s[id] = prev; save(); } };
   const cards = initCards({ $, getState, save, show, back: () => open(), markKnown, restoreEntry });
-  const sim = initSim({ $, getState, save, show, back: () => open() });
-  const INFO_TABS = { sim: 'Ähnliche Wörter in Gruppen' };
+  const INFO_TABS = {};   // pages without the three steps (none at the moment)
   const SCOPES = {
     all: { note: 'Vocabulary Test 2: NEFUI 2 und WIC (S. 240, 246–247, 270–271)', list: 'Alle Wörter' },
     'NEFUI 2': { note: 'English File Upper-Intermediate, File 2: die Wortliste.', list: 'Alle Wörter aus NEFUI 2' },
@@ -261,7 +260,6 @@ function initWords({ $, getState, save, show }) {
     // Adjektive, Kästen, Änderungen: pages to read, no exercise
     $('#scope-note').hidden = !!infoTab;
     $('#info').hidden = !infoTab;
-    if (infoTab) sim.render();
     $('#cards-setup').hidden = !isCards;
     // the cards read the progress of this chapter, they never change it
     if (isCards) cards.render({

@@ -1,7 +1,6 @@
 // Answer rules against every word: node englishvoc/tests.cjs
 const fs = require('fs'), path = require('path');
 const WORDS = require('./words-data.js');
-const SIM = require('./sim-data.js');
 const { checkEn, shownEn, candidatesEn } = new Function(fs.readFileSync(path.join(__dirname, 'check.js'), 'utf8') + ';return { checkEn, shownEn, candidatesEn };')();
 let bad = 0;
 const fail = (...a) => { bad++; console.log('FAIL', ...a); };
@@ -69,13 +68,7 @@ const r = t('outfit', 'garment', 'wrong');
 if (!r.other || r.other.en !== 'garment (fml)') fail('other word not named', r.other?.en);
 t('mortal', 'mortal', 'right');
 t('to donate sth', 'to donate', 'right');
-// the Ähnlich groups: every word in at most one group, every group with 2+ words
-const inSim = new Map();
-for (const g of SIM) {
-  if (g.words.length < 2) fail('small group', g.title);
-  for (const w of g.words) { if (inSim.has(w.id)) fail('word in two groups', w.en, g.title, inSim.get(w.id)); inSim.set(w.id, g.title); }
-}
 const n = g => WORDS.filter(w => w.group === g).length;
-console.log(`${WORDS.length} words (NEFUI 2: ${n('NEFUI 2')}, WIC: ${n('WIC')}), ${SIM.length} groups`);
+console.log(`${WORDS.length} words (NEFUI 2: ${n('NEFUI 2')}, WIC: ${n('WIC')})`);
 console.log(bad ? `${bad} FAILED` : 'all ok');
 process.exit(bad ? 1 : 0);

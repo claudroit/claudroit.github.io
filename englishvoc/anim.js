@@ -1,4 +1,4 @@
-// Französisch, aber schöner: watches the page of /französisch and adds motion when things change.
+// Animations (copied from /französischaberschöner): watches the page and adds motion when things change.
 // It never changes what the page does: it only adds and removes CSS classes, counts numbers up and drops confetti.
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -99,7 +99,9 @@
     slider.className = 'seg-slider'; slider.style.opacity = '0'; slider.setAttribute('aria-hidden', 'true');
     box.prepend(slider); box.classList.add('has-slider');
     sliders.set(box, slider);
-    new ResizeObserver(() => place(box, false)).observe(box);
+    // choosing a button makes it bold, which can change the row's width (Alle / NEFUI 2 / WIC): keep sliding then,
+    // instead of jumping; only the very first placement (still invisible) jumps
+    new ResizeObserver(() => place(box, slider.style.opacity === '1')).observe(box);
     requestAnimationFrame(() => place(box, false));
   }
   const watchSegmented = () => document.querySelectorAll('.segmented').forEach(sliderFor);

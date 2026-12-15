@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>English · Vocabulary Test 2</title>
-<link rel="stylesheet" href="style.css?v=3">
-<link rel="stylesheet" href="anim.css?v=3">
-<script defer src="words-data.js?v=3"></script>
-<script defer src="check.js?v=3"></script>
-<script defer src="cards.js?v=3"></script>
-<script defer src="trainer.js?v=3"></script>
-<script defer src="app.js?v=3"></script>
-<script defer src="backup.js?v=3"></script>
-<script defer src="anim.js?v=3"></script>
+<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="anim.css?v=6">
+<script defer src="words-data.js?v=6"></script>
+<script defer src="check.js?v=6"></script>
+<script defer src="cards.js?v=6"></script>
+<script defer src="trainer.js?v=6"></script>
+<script defer src="app.js?v=6"></script>
+<script defer src="backup.js?v=6"></script>
+<script defer src="anim.js?v=6"></script>
 </head>
 <body>
 <section id="words" class="screen" hidden>
@@ -41,7 +41,7 @@
       <div class="cards-resume-buttons"><button id="cards-continue" class="primary" type="button">Weiter</button><button id="cards-discard" class="link small" type="button">Verwerfen</button></div>
     </div>
     <h2 id="cards-new-title" class="cards-new-title">Neue Runde</h2>
-    <div class="setting"><span>Karten</span><div id="cards-set" class="segmented" role="group" aria-label="Welche Karten"><button data-v="all">Alle</button><button data-v="practice">Üben</button><button data-v="test">Abschlusstest</button></div></div>
+    <div class="setting"><span>Karten</span><div id="cards-set" class="segmented" role="group" aria-label="Welche Karten"><button data-v="all">Alle</button><button data-v="practice">Üben</button><button data-v="test">Test</button><button data-v="starred">★</button></div></div>
     <p id="cards-set-note" class="quiet small" hidden></p>
     <div class="setting"><span>Modus</span><div id="cards-mode" class="segmented" role="group" aria-label="Modus"><button data-v="flip">Normal</button><button data-v="check">Wusste ich?</button><button data-v="count">Üben zählt</button></div></div>
     <div class="setting"><span>Mischen</span><div id="cards-shuffle" class="segmented" role="group" aria-label="Mischen"><button data-v="false">Aus</button><button data-v="true">An</button></div></div>
@@ -70,7 +70,10 @@
   </ol>
   <details class="verb-list"><summary id="list-label">Alle Wörter</summary>
     <label for="list-search" class="visually-hidden">Wörter suchen</label>
-    <input id="list-search" class="conj-input list-search" type="search" placeholder="Englisch oder Deutsch suchen …" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="list-tools">
+      <input id="list-search" class="conj-input list-search" type="search" placeholder="Englisch oder Deutsch suchen …" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button id="list-star" class="list-star" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg><span id="list-star-n">0</span></button>
+    </div>
     <div id="word-list"></div>
   </details>
   <div class="backup">
@@ -97,7 +100,8 @@
     <span id="ask-progress" class="counts"></span>
   </header>
   <div class="ask-track" aria-hidden="true"><div id="ask-bar" class="ask-bar"></div></div>
-  <main class="card conj-card">
+  <main class="card conj-card has-star">
+    <button id="ask-star" class="star" type="button" aria-pressed="false" aria-label="Wort markieren"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg></button>
     <div id="ask-meta" class="meta"></div>
     <div id="ask-de" class="side" lang="de"></div>
         <form id="ask-form" class="en-form" autocomplete="off">
@@ -140,7 +144,7 @@
     <div id="cards-flip-nav" class="cards-row"><button id="cards-prev" type="button">‹ Zurück</button><button id="cards-next" type="button" class="primary">Weiter ›</button></div>
     <button id="cards-turn" class="primary cards-full" type="button">Umdrehen</button>
     <div id="cards-grade" class="cards-row"><button id="cards-no" type="button" class="cards-no">✗ Wusste ich nicht</button><button id="cards-yes" type="button" class="cards-yes">✓ Wusste ich</button></div>
-    <div class="cards-links"><button id="cards-undo" type="button" class="link small" hidden>↶ Rückgängig</button><button id="cards-end" type="button" class="link small">Runde beenden</button></div>
+    <div class="cards-links"><button id="cards-undo" type="button" class="link small" hidden>↶ Rückgängig</button><button id="card-star" class="star star-inline" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg><span>Markieren</span></button><button id="cards-end" type="button" class="link small">Runde beenden</button></div>
   </footer>
 </section>
 

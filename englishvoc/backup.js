@@ -23,7 +23,7 @@
     try { data = JSON.parse(text); } catch { throw new Error('Das ist kein gültiger Fortschritt (kein JSON).'); }
     if (data && data.app === APP && data.state) data = data.state;
     else if (data && data.app && data.app !== APP) throw new Error('Diese Datei gehört zu einer anderen Seite.');
-    if (!data || typeof data !== 'object' || Array.isArray(data) || (!data.scopes && !data.cards && !data.accepted)) {
+    if (!data || typeof data !== 'object' || Array.isArray(data) || (!data.scopes && !data.cards && !data.accepted && !data.starred)) {
       throw new Error('In diesem Text ist kein Fortschritt von dieser Seite.');
     }
     return data;

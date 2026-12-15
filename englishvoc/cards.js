@@ -8,11 +8,11 @@
 // closing the page). „Rückgängig“ takes back the last answer, „Runde beenden“ shows the result so far.
 // One card per German meaning: words with the same German (go with, match) share a card with German in front,
 // and the back always lists every English word for it.
-function initCards({ $, getState, save, show, back, markKnown, restoreEntry }) {
+function initCards({ $, getState, save, show, back, markKnown, restoreEntry, stars }) {
   const byId = new Map(WORDS.map(w => [w.id, w]));
   const sameDe = new Map();
   for (const w of WORDS) sameDe.set(w.de, [...(sameDe.get(w.de) || []), w]);
-  const SET_NAMES = { all: 'Alle', practice: 'Üben', test: 'Abschlusstest' };
+  const SET_NAMES = { all: 'Alle', practice: 'Üben', test: 'Test', starred: '★' };
   const MODE_NAMES = { flip: 'Normal', check: 'Wusste ich?', count: 'Üben zählt' };
   const SCOPE_NAMES = { all: 'Alle', 'NEFUI 2': 'NEFUI 2', WIC: 'WIC' };
 
@@ -39,7 +39,7 @@ function initCards({ $, getState, save, show, back, markKnown, restoreEntry }) {
     st.cards.mode = ['check', 'count'].includes(st.cards.mode) ? st.cards.mode : 'flip';
     st.cards.shuffle = !!st.cards.shuffle;
     st.cards.front = st.cards.front === 'en' ? 'en' : 'de';
-    st.cards.set = ['practice', 'test'].includes(st.cards.set) ? st.cards.set : 'all';
+    st.cards.set = ['practice', 'test', 'starred'].includes(st.cards.set) ? st.cards.set : 'all';
     return st.cards;
   };
 
@@ -61,7 +61,7 @@ function initCards({ $, getState, save, show, back, markKnown, restoreEntry }) {
   const done = r => r.i >= r.cards.length;
 
   // ---------- setup, inside the overview ----------
-  let sets = { all: [], practice: [], test: [] }, scopeKey = 'all';
+  let sets = { all: [], practice: [], test: [], starred: [] }, scopeKey = 'all';
   function render(lists = sets, scope = scopeKey) {
     sets = lists; scopeKey = scope;
     const c = settings(), words = sets[c.set];
@@ -85,7 +85,8 @@ function initCards({ $, getState, save, show, back, markKnown, restoreEntry }) {
     const kept = c.mode === 'count' ? '' : ' Dein Fortschritt dort bleibt, wie er ist.';
     $('#cards-set-note').textContent = c.set === 'practice'
       ? 'Die Wörter, die im Vokabelteil unter „Üben“ stehen.' + kept
-      : c.set === 'test' ? 'Die Wörter, die der Abschlusstest im Vokabelteil abfragt.' + kept : '';
+      : c.set === 'test' ? 'Die Wörter, die der Abschlusstest im Vokabelteil abfragt.' + kept
+      : c.set === 'starred' ? (sets.starred.length ? 'Nur die Wörter, die du mit dem Stern markiert hast.' + kept : 'Noch keine markierten Wörter. Tippe beim Lernen, auf einer Karte oder in der Wortliste auf den Stern.') : '';
     $('#cards-set-note').hidden = c.set === 'all';
     for (const b of document.querySelectorAll('#cards-mode button')) b.setAttribute('aria-pressed', b.dataset.v === c.mode);
     for (const b of document.querySelectorAll('#cards-shuffle button')) b.setAttribute('aria-pressed', b.dataset.v === String(c.shuffle));
@@ -137,7 +138,9 @@ function initCards({ $, getState, save, show, back, markKnown, restoreEntry }) {
     $('#cards-known').textContent = round.known.length;
     $('#cards-unknown').textContent = round.unknown.length;
     $('#card-meta').textContent = `${w.group} · ${w.section}`;
-    $('#card-side').textContent = fr ? 'Englisch' : 'Deutsch';
+    $('#card-side').innerHTML = (fr ? 'Englisch' : 'Deutsch') + (stars.any(w.words.map(x => x.id)) ? ' <span class="card-starred">★</span>' : '');
+    $('#card-star').setAttribute('aria-pressed', stars.any(w.words.map(x => x.id)));
+    $('#card-star span').textContent = stars.any(w.words.map(x => x.id)) ? 'Markiert' : 'Markieren';
     // front: just this card; back: every English word for it
     const backside = backFr(w);
     if (fr && round.flipped) $('#card-text').innerHTML = backside.all.map(x => `<span class="card-line">${esc(shownEn(x.en))}</span>`).join('');
@@ -290,6 +293,7 @@ function initCards({ $, getState, save, show, back, markKnown, restoreEntry }) {
   $('#cards-no').onclick = () => grade(false);
   $('#cards-yes').onclick = () => grade(true);
   $('#cards-undo').onclick = undo;
+  $('#card-star').onclick = () => { if (!round) return; stars.toggle(round.cards[round.i].words.map(x => x.id)); draw(); };
   $('#cards-done-undo').onclick = () => { round = round || load(); undo(); };
   $('#cards-end').onclick = () => finish(true);
   $('#cards-back').onclick = pause;

@@ -362,3 +362,31 @@ h2 { font-size: 22px; font-weight: 650; margin: 0 0 4px; }
 #mode .mode-quiz { font-weight: inherit; }
 .choices button { font-size: 20px; }
 #mode button span { overflow-wrap: anywhere; }
+
+/* Markierte Wörter (Stern) */
+:root { --star: #d99a00; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --star: #ffc94d; } }
+:root[data-theme="dark"] { --star: #ffc94d; }
+.star svg, .list-star svg, .wstar svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
+.star { color: var(--soft); padding: 6px; border-radius: 999px; line-height: 0; }
+.star[aria-pressed="true"], .list-star[aria-pressed="true"], .wstar[aria-pressed="true"] { color: var(--star); }
+.star[aria-pressed="true"] svg, .wstar[aria-pressed="true"] svg { fill: currentColor; }
+.has-star { position: relative; }
+#ask-star { position: absolute; top: 8px; right: -6px; }
+.star-inline { display: inline-flex; align-items: center; gap: 5px; line-height: 1; font-size: 13px; padding: 4px 8px; }
+.star-inline svg { width: 17px; height: 17px; }
+.cards-links { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+.cards-links #cards-undo { grid-column: 1; justify-self: start; }
+.cards-links #card-star { grid-column: 2; }
+.cards-links #cards-end { grid-column: 3; justify-self: end; margin-left: 0; }
+.card-starred { color: var(--star); }
+.list-tools { display: flex; gap: 8px; align-items: stretch; }
+.list-tools .list-search { flex: 1; min-width: 0; }
+.list-star { display: inline-flex; align-items: center; gap: 4px; padding: 0 12px; border-radius: 10px; background: var(--faint); color: var(--soft); font-weight: 600; font-size: 14px; }
+.list-star svg { width: 17px; height: 17px; }
+.list-star[aria-pressed="true"] svg { fill: currentColor; }
+.wrow { grid-template-columns: 2.2em minmax(0, 1fr) minmax(0, 1fr) 30px; }
+.wstar { color: var(--line); padding: 2px; line-height: 0; align-self: center; justify-self: end; }
+.wstar svg { width: 18px; height: 18px; }
+.wrow.starred { background: color-mix(in srgb, var(--star) 9%, transparent); }
+#cards-set button { padding-left: 9px; padding-right: 9px; }

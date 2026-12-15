@@ -12,7 +12,21 @@ function initWords({ $, getState, save, show }) {
     return e;
   };
   const restoreEntry = (id, sc, prev) => { const s = entries(sc); if (s) { s[id] = prev; save(); } };
-  const cards = initCards({ $, getState, save, show, back: () => open(), markKnown, restoreEntry });
+  // Markierte Wörter: a star you set while learning; one list for the whole page, independent of the progress
+  const stars = {
+    has: id => !!getState().starred?.[id],
+    any: ids => ids.some(id => stars.has(id)),
+    // several words at once (a card with go with / match): any starred → all off, else all on
+    toggle(ids) {
+      const st = getState(), on = !stars.any(ids);
+      st.starred ||= {};
+      for (const id of ids) { if (on) st.starred[id] = 1; else delete st.starred[id]; }
+      save();
+      return on;
+    },
+    count: list => list.filter(w => stars.has(w.id)).length,
+  };
+  const cards = initCards({ $, getState, save, show, back: () => open(), markKnown, restoreEntry, stars });
   const INFO_TABS = {};   // pages without the three steps (none at the moment)
   const SCOPES = {
     all: { note: 'Vocabulary Test 2: NEFUI 2 und WIC (S. 240, 246–247, 270–271)', list: 'Alle Wörter' },
@@ -21,6 +35,7 @@ function initWords({ $, getState, save, show }) {
   };
   const CHAPTERS = ['all', 'NEFUI 2', 'WIC'];
   const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const STAR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>';
   const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const byId = new Map(WORDS.map(w => [w.id, w]));
   // what counts: the word itself and every word with exactly the same German
@@ -91,6 +106,7 @@ function initWords({ $, getState, save, show }) {
     $('#ask-bar').style.width = `${Math.round(done * 1000) / 10}%`;
     $('#ask-meta').textContent = `${w.group} · ${w.section}`;
     $('#ask-de').textContent = w.de;
+    $('#ask-star').setAttribute('aria-pressed', stars.has(w.id));
     const input = $('#ask-input');
     input.value = ''; input.readOnly = false; input.dataset.result = '';
     $('#ask-verdict').textContent = ''; $('#ask-verdict').dataset.result = '';
@@ -265,6 +281,7 @@ function initWords({ $, getState, save, show }) {
     if (isCards) cards.render({
       all: selected(),
       practice: selected().filter(w => st.s[w.id] && !st.s[w.id].k),
+      starred: selected().filter(w => stars.has(w.id)),
       test: (() => { const ids = new Set(st.run ? st.run.order : testIds()); return selected().filter(w => ids.has(w.id)); })(),
     }, scope());
     $('#mode-sub').textContent = infoTab ? INFO_TABS[infoTab] : isCards ? 'Karteikarten' : 'Deutsch → Englisch';
@@ -296,19 +313,40 @@ function initWords({ $, getState, save, show }) {
   const fold = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   function renderList() {
     const st = S(), q = fold($('#list-search').value.trim());
-    const shown = selected().filter(w => !q || fold(w.en + ' ' + w.de).includes(q));
+    const onlyStars = !!getState().listStars;
+    const nStars = stars.count(selected());
+    $('#list-star').setAttribute('aria-pressed', onlyStars);
+    $('#list-star').setAttribute('aria-label', onlyStars ? 'Alle Wörter zeigen' : 'Nur markierte Wörter zeigen');
+    $('#list-star-n').textContent = nStars;
+    $('#list-label').textContent = SCOPES[scope()].list + (nStars ? ` · ★ ${nStars}` : '');
+    const shown = selected().filter(w => (!onlyStars || stars.has(w.id)) && (!q || fold(w.en + ' ' + w.de).includes(q)));
     let section = '', html = '';
     for (const w of shown) {
       const e = st.s[w.id], cls = e?.k ? 'kann' : e ? 'lernen' : 'offen';
       const head = `${w.group} · ${w.section}`;
       if (head !== section) { section = head; html += `<h3 class="wsec">${esc(head)}</h3>`; }
-      html += `<div class="vrow wrow ${cls}"><span class="vn">${w.n}</span><span class="vinf" lang="en">${esc(shownEn(w.en))}</span><span class="vde">${esc(w.de)}</span></div>`;
+      const on = stars.has(w.id);
+      html += `<div class="vrow wrow ${cls}${on ? ' starred' : ''}"><span class="vn">${w.n}</span><span class="vinf" lang="en">${esc(shownEn(w.en))}</span><span class="vde">${esc(w.de)}</span><button class="wstar" type="button" data-star="${w.id}" aria-pressed="${on}" aria-label="${esc(shownEn(w.en))} markieren">${STAR_SVG}</button></div>`;
     }
-    $('#word-list').innerHTML = html || '<p class="quiet small">Kein Wort gefunden.</p>';
+    $('#word-list').innerHTML = html || `<p class="quiet small">${onlyStars && !nStars ? 'Noch keine markierten Wörter. Tippe beim Lernen oder hier in der Liste auf den Stern.' : 'Kein Wort gefunden.'}</p>`;
   }
 
   // ---------- wiring ----------
   $('#list-search').oninput = renderList;
+  // stars: on the question, in the list (just that row changes, so the list doesn't redraw), the filter button
+  $('#ask-star').onpointerdown = e => e.preventDefault();   // keep the focus (and the phone keyboard) in the field
+  $('#ask-star').onclick = () => { if (word) $('#ask-star').setAttribute('aria-pressed', stars.toggle([word.id])); };
+  $('#word-list').addEventListener('click', e => {
+    const b = e.target.closest('[data-star]');
+    if (!b) return;
+    const on = stars.toggle([b.dataset.star]);
+    b.setAttribute('aria-pressed', on);
+    b.closest('.wrow').classList.toggle('starred', on);
+    const n = stars.count(selected());
+    $('#list-star-n').textContent = n;
+    $('#list-label').textContent = SCOPES[scope()].list + (n ? ` · ★ ${n}` : '');
+  });
+  $('#list-star').onclick = () => { getState().listStars = !getState().listStars; save(); renderList(); };
   $('#ask-override').onclick = override;
   for (const b of document.querySelectorAll('#scope button')) b.onclick = () => { getState().scope = getState().chapter = b.dataset.scope; save(); open(); };
   // Vokabeln and Karten go back to the group chosen last

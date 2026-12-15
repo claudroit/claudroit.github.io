@@ -110,11 +110,19 @@
     watchSegmented();
     // a button gets chosen: slide there; a control appears: jump there
     new MutationObserver(list => {
-      const boxes = new Set();
+      const boxes = new Set(), shown = new Set();
       for (const m of list) {
         const box = m.target.closest?.('.segmented');
         if (box && sliders.has(box)) boxes.add(box);
         if (m.attributeName === 'hidden') m.target.querySelectorAll?.('.segmented').forEach(b => sliders.has(b) && requestAnimationFrame(() => place(b, false)));
+        // a part of the page comes back (Karten → Vokabeln: the counts, the three steps, the cards setup): play its
+        // entrance again. Browsers differ on restarting an animation after display: none (Safari may not), so do it here.
+        if (m.attributeName === 'hidden' && !m.target.hidden && !m.target.classList.contains('screen')) shown.add(m.target);
+      }
+      for (const el of shown) {
+        if (!el.offsetParent) continue;
+        for (const host of [el, ...el.querySelectorAll(STAGGER.join(','))]) if (host.matches(STAGGER.join(','))) stagger(host);
+        if (el.matches('#summary, .verb-summary') || el.querySelector('#summary, .verb-summary')) countUp(el.closest('.screen') || document);
       }
       for (const box of boxes) place(box, true);
     }).observe(document.body, { attributes: true, subtree: true, attributeFilter: ['aria-pressed', 'hidden'] });

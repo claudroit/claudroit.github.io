@@ -391,3 +391,4 @@ h2 { font-size: 22px; font-weight: 650; margin: 0 0 4px; }
 .wstar svg { width: 18px; height: 18px; }
 .wrow.starred { background: color-mix(in srgb, var(--star) 9%, transparent); }
 #cards-set button { padding-left: 9px; padding-right: 9px; }
+#list-star-n { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-variant-numeric: tabular-nums; }

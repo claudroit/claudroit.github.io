@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bio · Fische kennen</title>
+<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="anim.css?v=1">
+<script defer src="fish-data.js?v=1"></script>
+<script defer src="check.js?v=1"></script>
+<script defer src="cards.js?v=1"></script>
+<script defer src="trainer.js?v=1"></script>
+<script defer src="app.js?v=1"></script>
+<script defer src="backup.js?v=1"></script>
+<script defer src="anim.js?v=1"></script>
+</head>
+<body>
+<section id="words" class="screen" hidden>
+  <header class="bar">
+    <span></span>
+    <span>Bio · Wirbeltiere</span>
+    <span></span>
+  </header>
+  <div class="top"><h1>Fische kennen</h1><span id="mode-sub" class="sub">Bild → Name</span></div>
+  <div id="mode" class="segmented verb-track" role="group" aria-label="Übung">
+    <button data-mode="words"><svg class="mode-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg><span>Fische</span></button>
+    <button data-mode="cards"><svg class="mode-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="14" height="14" rx="2"/><path d="M3 8v11a2 2 0 0 0 2 2h11"/></svg><span>Karten</span></button>
+  </div>
+  <div id="scope" class="segmented verb-track" role="group" aria-label="Teil">
+    <button data-scope="all">Alle</button>
+    <button data-scope="Grosse Fische">Grosse</button>
+    <button data-scope="Kleinfische">Kleinfische</button>
+  </div>
+  <p id="scope-note" class="quiet small"></p>
+  <div id="cards-setup" class="cards-setup" hidden>
+    <div id="cards-resume" class="cards-resume" hidden>
+      <div class="cards-resume-head"><strong>Angefangene Runde</strong><span id="cards-resume-what" class="quiet small"></span></div>
+      <div class="cards-resume-track" aria-hidden="true"><div id="cards-resume-bar"></div></div>
+      <span id="cards-resume-where" class="small"></span>
+      <div class="cards-resume-buttons"><button id="cards-continue" class="primary" type="button">Weiter</button><button id="cards-discard" class="link small" type="button">Verwerfen</button></div>
+    </div>
+    <h2 id="cards-new-title" class="cards-new-title">Neue Runde</h2>
+    <div class="setting"><span>Karten</span><div id="cards-set" class="segmented" role="group" aria-label="Welche Karten"><button data-v="all">Alle</button><button data-v="practice">Üben</button><button data-v="test">Test</button><button data-v="starred">★</button></div></div>
+    <p id="cards-set-note" class="quiet small" hidden></p>
+    <div class="setting"><span>Modus</span><div id="cards-mode" class="segmented" role="group" aria-label="Modus"><button data-v="flip">Normal</button><button data-v="check">Wusste ich?</button><button data-v="count">Üben zählt</button></div></div>
+    <div class="setting"><span>Mischen</span><div id="cards-shuffle" class="segmented" role="group" aria-label="Mischen"><button data-v="false">Aus</button><button data-v="true">An</button></div></div>
+    <div class="setting"><span>Vorderseite</span><div id="cards-front" class="segmented" role="group" aria-label="Vorderseite"><button data-v="img">Bild</button><button data-v="name">Name</button></div></div>
+    <p id="cards-mode-note" class="quiet small"></p>
+    <button id="cards-start" class="primary wide"></button>
+    <p id="cards-start-note" class="quiet small" hidden>Eine neue Runde ersetzt die angefangene.</p>
+  </div>
+  <div id="summary" class="verb-summary"></div>
+  <ol class="steps-list">
+    <li class="step">
+      <div class="step-text"><strong>Erster Durchgang</strong><span id="step-first"></span></div>
+      <div class="step-buttons">
+        <button id="go-first" class="step-go"></button>
+        <button id="skip-first" class="step-skip link small">Überspringen</button>
+      </div>
+    </li>
+    <li class="step">
+      <div class="step-text"><strong>Üben</strong><span id="step-practice"></span></div>
+      <button id="go-practice" class="step-go"></button>
+    </li>
+    <li class="step">
+      <div class="step-text"><strong>Abschlusstest</strong><span id="step-test"></span><span id="tests" class="step-note"></span></div>
+      <button id="go-test" class="step-go"></button>
+    </li>
+  </ol>
+  <details class="verb-list"><summary id="list-label">Alle Fische</summary>
+    <label for="list-search" class="visually-hidden">Fische suchen</label>
+    <div class="list-tools">
+      <input id="list-search" class="conj-input list-search" type="search" placeholder="Name suchen …" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button id="list-star" class="list-star" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg><span id="list-star-n">0</span></button>
+    </div>
+    <div id="word-list"></div>
+  </details>
+  <div class="backup">
+    <h2>Fortschritt sichern</h2>
+    <p class="quiet small">Als Datei speichern oder als Text kopieren, z. B. für ein anderes Gerät. Beim Importieren wird der Fortschritt in diesem Browser ersetzt.</p>
+    <div class="backup-row">
+      <button id="backup-export" type="button">Exportieren</button>
+      <button id="backup-import" type="button">Importieren</button>
+      <input id="backup-file" type="file" accept=".json,application/json,text/plain" hidden>
+    </div>
+    <div class="backup-row small">
+      <button id="backup-copy" type="button" class="link">Als Text kopieren</button>
+      <button id="backup-paste" type="button" class="link">Text einfügen</button>
+      <button id="backup-undo" type="button" class="link" hidden>Letzten Import rückgängig</button>
+    </div>
+    <p id="backup-status" class="quiet small" role="status"></p>
+  </div>
+</section>
+
+<section id="ask" class="screen" hidden>
+  <header class="bar">
+    <button id="ask-back" class="link">‹ Übersicht</button>
+    <span id="ask-mode"></span>
+    <span id="ask-progress" class="counts"></span>
+  </header>
+  <div class="ask-track" aria-hidden="true"><div id="ask-bar" class="ask-bar"></div></div>
+  <main class="card conj-card has-star fish-card">
+    <button id="ask-star" class="star" type="button" aria-pressed="false" aria-label="Fisch markieren"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg></button>
+    <div id="ask-meta" class="meta"></div>
+    <div class="fish-plate"><img id="ask-img" alt="" draggable="false"></div>
+    <form id="ask-form" class="en-form" autocomplete="off">
+      <label for="ask-input" class="visually-hidden">Name des Fischs</label>
+      <input id="ask-input" class="conj-input en-input" lang="de" autocapitalize="words" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Name des Fischs …">
+    </form>
+    <p id="ask-verdict" class="verdict conj-verdict" aria-live="polite"></p>
+    <div id="ask-result" class="en-result" hidden>
+      <div id="ask-diff" class="diff" hidden>
+        <span class="who">Du</span><span id="diff-typed" class="line"></span>
+        <span class="who">Skript</span><span id="diff-book" class="line"></span>
+      </div>
+      <p id="ask-answer" class="en-answer"></p>
+      <p id="ask-also" class="fish-also" hidden></p>
+      <div id="ask-other" class="fish-other" hidden>
+        <p id="ask-other-text"></p>
+        <div class="fish-other-row"><span class="fish-plate small"><img id="ask-other-img" alt=""></span><strong id="ask-other-name"></strong></div>
+      </div>
+      <div class="fish-hint"><span id="ask-hint-page" class="fish-hint-page"></span><p id="ask-hint"></p></div>
+    </div>
+  </main>
+  <footer class="actions">
+    <button id="ask-override" class="link small override" type="button" hidden>Ich hatte es richtig</button>
+    <button id="ask-go" class="primary">Prüfen</button>
+  </footer>
+</section>
+
+<section id="cards" class="screen" hidden>
+  <header class="bar">
+    <button id="cards-back" class="link" title="Die Runde wird gespeichert">‹ Pause</button>
+    <span id="cards-title"></span>
+    <span id="cards-progress" class="counts"></span>
+  </header>
+  <div class="ask-track" aria-hidden="true"><div id="cards-bar" class="ask-bar"></div></div>
+  <div id="cards-tally" class="cards-tally" hidden><span class="tally-no">✗ <b id="cards-unknown">0</b></span><span class="tally-yes">✓ <b id="cards-known">0</b></span></div>
+  <main class="card cards-stage">
+    <button id="card" class="flashcard" type="button">
+      <span class="card-top"><span id="card-side" class="card-side"></span><span id="card-meta" class="meta"></span></span>
+      <span id="card-text" class="side"></span>
+      <span id="card-also" class="card-also" hidden></span>
+      <span id="card-more" class="card-more" hidden></span>
+      <span id="card-more-page" class="card-more-page" hidden></span>
+      <span id="card-hint" class="quiet small"></span>
+    </button>
+  </main>
+  <footer class="actions">
+    <div id="cards-flip-nav" class="cards-row"><button id="cards-prev" type="button">‹ Zurück</button><button id="cards-next" type="button" class="primary">Weiter ›</button></div>
+    <button id="cards-turn" class="primary cards-full" type="button">Umdrehen</button>
+    <div id="cards-grade" class="cards-row"><button id="cards-no" type="button" class="cards-no">✗ Wusste ich nicht</button><button id="cards-yes" type="button" class="cards-yes">✓ Wusste ich</button></div>
+    <div class="cards-links"><button id="cards-undo" type="button" class="link small" hidden>↶ Rückgängig</button><button id="card-star" class="star star-inline" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg><span>Markieren</span></button><button id="cards-end" type="button" class="link small">Runde beenden</button></div>
+  </footer>
+</section>
+
+<section id="cards-done" class="screen" hidden>
+  <header class="bar">
+    <button id="cards-done-back" class="link">‹ Übersicht</button>
+    <span></span><span></span>
+  </header>
+  <main class="center">
+    <h2 id="cards-done-title"></h2>
+    <p id="cards-done-text" class="quiet"></p>
+    <div id="cards-done-list" class="chips"></div>
+    <button id="cards-again" class="primary wide"></button>
+    <button id="cards-restart" class="wide cards-restart"></button>
+    <button id="cards-done-undo" type="button" class="link small" hidden>↶ Letzte Antwort rückgängig</button>
+  </main>
+</section>
+
+<section id="done" class="screen" hidden>
+  <header class="bar">
+    <button class="link" data-to-words>‹ Übersicht</button>
+    <span></span><span></span>
+  </header>
+  <main class="center">
+    <h2 id="done-title"></h2>
+    <p id="done-text" class="quiet"></p>
+    <div id="done-list" class="chips"></div>
+    <button id="done-next" class="primary wide"></button>
+  </main>
+</section>
+<p id="storage-status" class="storage-status" role="status">Fortschritt wird nur in diesem Browser gespeichert.</p>
+</body>
+</html>

@@ -6,7 +6,7 @@
 // Which cards: the whole chapter, its words under „Üben“, or the words the Abschlusstest asks.
 // A round is saved as you go: „‹ Pause“ goes back to the overview, and the overview offers to continue it (also after
 // closing the page). „Rückgängig“ takes back the last answer, „Runde beenden“ shows the result so far.
-// One card per fish: the picture on one side, the name (with the other names and what to look for) on the other.
+// One card per fish: the picture on one side, the name on the other. Nothing else.
 function initCards({ $, getState, save, show, back, markKnown, restoreEntry, stars }) {
   const byId = new Map(FISH.map(w => [w.id, w]));
   const SET_NAMES = { all: 'Alle', practice: 'Üben', test: 'Test', starred: '★' };
@@ -132,14 +132,6 @@ function initCards({ $, getState, save, show, back, markKnown, restoreEntry, sta
     $('#card').classList.toggle('pic-side', !named);
     if (named) $('#card-text').textContent = f.name;
     else $('#card-text').innerHTML = `<img class="card-img" src="${f.img}" alt="${round.flipped ? esc(f.name) : 'Welcher Fisch ist das?'}" draggable="false">`;
-    // the name side, once turned: the other names and what to look for
-    const more = named && round.flipped;
-    $('#card-also').hidden = !(more && f.also.length);
-    $('#card-also').textContent = more && f.also.length ? `Auch: ${f.also.join(', ')}` : '';
-    $('#card-more').hidden = !more;
-    $('#card-more').textContent = more ? f.hint : '';
-    $('#card-more-page').hidden = !more;
-    $('#card-more-page').textContent = `Aus dem Skript, ${f.section}`;
     const nextCard = round.cards[round.i + 1];
     if (nextCard) new Image().src = nextCard.words[0].img;
     const card = $('#card');

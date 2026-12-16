@@ -119,13 +119,9 @@ function initWords({ $, getState, save, show }) {
     $('#ask-verdict').dataset.result = perfect ? 'right' : 'wrong';
     $('#ask-verdict').textContent = VERDICT[r.result];
     $('#ask-answer').textContent = fish.name;
-    const rest = fish.also.filter(x => x !== r.alias);
-    $('#ask-also').textContent = r.result === 'alias'
-      ? `„${r.alias}“ steht im Skript auch, die Überschrift heisst „${fish.name}“.` + (rest.length ? ` Weitere Namen: ${rest.join(', ')}` : '')
-      : rest.length ? `Im Skript auch: ${rest.join(', ')}` : '';
-    $('#ask-also').hidden = !$('#ask-also').textContent;
-    $('#ask-hint-page').textContent = `Erkennen · aus dem Skript, ${fish.section}`;
-    $('#ask-hint').textContent = fish.hint;
+    // only the name: another name from the script counts, and then it says which name is the heading
+    $('#ask-also').textContent = r.result === 'alias' ? `„${r.alias}“ steht im Skript auch, die Überschrift heisst „${fish.name}“.` : '';
+    $('#ask-also').hidden = r.result !== 'alias';
     $('#ask-result').hidden = false;
     // close misses: show letter by letter what was wrong (red) and what was missing (underlined)
     const typed = input.value.trim().toLowerCase();
@@ -312,7 +308,7 @@ function initWords({ $, getState, save, show }) {
     $('#list-star').setAttribute('aria-label', onlyStars ? 'Alle Fische zeigen' : 'Nur markierte Fische zeigen');
     $('#list-star-n').textContent = nStars;
     $('#list-label').textContent = SCOPES[scope()].list + (nStars ? ` · ★ ${nStars}` : '');
-    const shown = selected().filter(w => (!onlyStars || stars.has(w.id)) && (!q || fold([w.name, ...w.also].join(' ')).includes(q)));
+    const shown = selected().filter(w => (!onlyStars || stars.has(w.id)) && (!q || fold(w.name).includes(q)));
     let section = '', html = '';
     for (const w of shown) {
       const e = st.s[w.id], cls = e?.k ? 'kann' : e ? 'lernen' : 'offen';
@@ -320,7 +316,7 @@ function initWords({ $, getState, save, show }) {
       if (head !== section) { section = head; html += `<h3 class="wsec">${esc(head)}</h3>`; }
       const on = stars.has(w.id);
       html += `<div class="frow ${cls}${on ? ' starred' : ''}"><span class="fpic"><img src="${w.img}" alt="" loading="lazy" decoding="async"></span>`
-        + `<span class="ftext"><span class="fname">${esc(w.name)}</span>${w.also.length ? `<span class="falso">${esc(w.also.join(', '))}</span>` : ''}</span>`
+        + `<span class="ftext"><span class="fname">${esc(w.name)}</span></span>`
         + `<button class="wstar" type="button" data-star="${w.id}" aria-pressed="${on}" aria-label="${esc(w.name)} markieren">${STAR_SVG}</button></div>`;
     }
     $('#word-list').innerHTML = html || `<p class="quiet small">${onlyStars && !nStars ? 'Noch keine markierten Fische. Tippe beim Lernen oder hier in der Liste auf den Stern.' : 'Kein Fisch gefunden.'}</p>`;

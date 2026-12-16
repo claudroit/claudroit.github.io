@@ -11,7 +11,6 @@ function initCards({ $, getState, save, show, back, markKnown, restoreEntry, sta
   const byId = new Map(FISH.map(w => [w.id, w]));
   const SET_NAMES = { all: 'Alle', practice: 'Üben', test: 'Test', starred: '★' };
   const MODE_NAMES = { flip: 'Normal', check: 'Wusste ich?', count: 'Üben zählt' };
-  const SCOPE_NAMES = { all: 'Alle', 'Grosse Fische': 'Grosse Fische', Kleinfische: 'Kleinfische' };
 
   // a card: one fish; its key is the fish's id
   const cardOf = ws => ({ key: ws[0].id, words: ws, group: ws[0].group, section: ws[0].section });
@@ -58,7 +57,7 @@ function initCards({ $, getState, save, show, back, markKnown, restoreEntry, sta
     $('#cards-resume').hidden = !open;
     if (open) {
       const n = r.cards.length;
-      $('#cards-resume-what').textContent = `${MODE_NAMES[r.mode]} · ${SCOPE_NAMES[r.scope] || 'Alle'} · ${SET_NAMES[r.set]}`;
+      $('#cards-resume-what').textContent = `${MODE_NAMES[r.mode]} · ${SET_NAMES[r.set]}`;
       $('#cards-resume-where').textContent = grading(r.mode)
         ? `${r.mode === 'count' ? `noch ${n - r.i}` : `Karte ${r.i + 1} von ${n}`} · ✓ ${r.known.length} · ✗ ${r.unknown.length}`
         : `Karte ${r.i + 1} von ${n}`;
@@ -124,7 +123,7 @@ function initCards({ $, getState, save, show, back, markKnown, restoreEntry, sta
     $('#cards-tally').hidden = !grading(mode);
     $('#cards-known').textContent = round.known.length;
     $('#cards-unknown').textContent = round.unknown.length;
-    $('#card-meta').textContent = `${w.group} · ${w.section}`;
+    $('#card-meta').textContent = `Skript ${w.section}`;
     $('#card-side').innerHTML = (named ? 'Name' : 'Bild') + (stars.any(w.words.map(x => x.id)) ? ' <span class="card-starred">★</span>' : '');
     $('#card-star').setAttribute('aria-pressed', stars.any(w.words.map(x => x.id)));
     $('#card-star span').textContent = stars.any(w.words.map(x => x.id)) ? 'Markiert' : 'Markieren';

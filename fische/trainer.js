@@ -1,5 +1,5 @@
 // Fish trainer (Bio, Wirbeltiere: Artenkenntnis), built like /englishvoc: first pass → practice → final test,
-// saved in this browser. Each choice (all, Grosse Fische, Kleinfische) keeps its own progress. Picture → German name.
+// saved in this browser. All 28 fish together (the test asks all of them). Picture → German name.
 function initWords({ $, getState, save, show }) {
   // „Üben zählt“ in the cards: a fish from „Üben“ you knew counts as learned (only that, nothing else changes).
   // Works on the group the round was started in; returns what was there before, so „Rückgängig“ can put it back.
@@ -26,20 +26,16 @@ function initWords({ $, getState, save, show }) {
     count: list => list.filter(w => stars.has(w.id)).length,
   };
   const cards = initCards({ $, getState, save, show, back: () => open(), markKnown, restoreEntry, stars });
-  const SCOPES = {
-    all: { note: 'Alle Fische mit Bild aus dem Skript, S. 33–45.', list: 'Alle Fische' },
-    'Grosse Fische': { note: 'S. 33–43. Lernziel: die wichtigsten grossen heimischen Knochenfische.', list: 'Grosse Fische' },
-    Kleinfische: { note: '«Unsere Kleinfische», S. 44–45.', list: 'Kleinfische' },
-  };
-  const CHAPTERS = Object.keys(SCOPES);
+  // one group only: the test asks every fish in the script
+  const SCOPES = { all: { note: 'Alle Fische mit Bild aus dem Skript, S. 33–45.', list: 'Alle Fische' } };
   const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const STAR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>';
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const byId = new Map(FISH.map(w => [w.id, w]));
   const n = k => `${k} ${k === 1 ? 'Fisch' : 'Fische'}`;
 
-  const scope = () => SCOPES[getState().scope] ? getState().scope : 'all';
-  const selected = () => scope() === 'all' ? FISH : FISH.filter(w => w.group === scope());
+  const scope = () => 'all';
+  const selected = () => FISH;
 
   // ---------- state ----------
   function S() {
@@ -87,7 +83,7 @@ function initWords({ $, getState, save, show }) {
     $('#ask-progress').textContent = loose ? `noch ${session.queue.length - session.i}` : `${session.i + 1}/${session.total}`;
     const done = loose ? session.i / Math.max(1, session.queue.length) : session.i / Math.max(1, session.total);
     $('#ask-bar').style.width = `${Math.round(done * 1000) / 10}%`;
-    $('#ask-meta').textContent = `${w.group} · Skript ${w.section}`;
+    $('#ask-meta').textContent = `Skript ${w.section}`;
     const img = $('#ask-img');
     img.src = w.img; img.alt = 'Welcher Fisch ist das?';
     $('#ask-star').setAttribute('aria-pressed', stars.has(w.id));
@@ -262,7 +258,6 @@ function initWords({ $, getState, save, show }) {
     const st = S(), c = counts(), count = selected().length;
     const isCards = getState().tab === 'cards';
     const mode = isCards ? 'cards' : 'words';
-    for (const b of document.querySelectorAll('#scope button')) b.setAttribute('aria-pressed', b.dataset.scope === scope());
     for (const b of document.querySelectorAll('#mode button')) b.setAttribute('aria-pressed', b.dataset.mode === mode);
     for (const el of [$('#summary'), $('.steps-list'), $('.verb-list')]) el.hidden = isCards;
     $('#cards-setup').hidden = !isCards;
@@ -312,7 +307,7 @@ function initWords({ $, getState, save, show }) {
     let section = '', html = '';
     for (const w of shown) {
       const e = st.s[w.id], cls = e?.k ? 'kann' : e ? 'lernen' : 'offen';
-      const head = `${w.group} · Skript ${w.section}`;
+      const head = `Skript ${w.section}`;
       if (head !== section) { section = head; html += `<h3 class="wsec">${esc(head)}</h3>`; }
       const on = stars.has(w.id);
       html += `<div class="frow ${cls}${on ? ' starred' : ''}"><span class="fpic"><img src="${w.img}" alt="" loading="lazy" decoding="async"></span>`
@@ -339,12 +334,9 @@ function initWords({ $, getState, save, show }) {
   });
   $('#list-star').onclick = () => { getState().listStars = !getState().listStars; save(); renderList(); };
   $('#ask-override').onclick = override;
-  for (const b of document.querySelectorAll('#scope button')) b.onclick = () => { getState().scope = getState().chapter = b.dataset.scope; save(); open(); };
-  // Fische and Karten go back to the group chosen last
   for (const b of document.querySelectorAll('#mode button')) b.onclick = () => {
     const st = getState();
     st.tab = b.dataset.mode === 'cards' ? 'cards' : null;
-    st.scope = CHAPTERS.includes(st.chapter) ? st.chapter : 'all';
     save(); open();
   };
   $('#go-first').onclick = startFirst;

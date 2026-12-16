@@ -6,7 +6,8 @@
 // Which cards: the whole chapter, its words under „Üben“, or the words the Abschlusstest asks.
 // A round is saved as you go: „‹ Pause“ goes back to the overview, and the overview offers to continue it (also after
 // closing the page). „Rückgängig“ takes back the last answer, „Runde beenden“ shows the result so far.
-// One card per fish: the picture on one side, the name on the other. Nothing else.
+// One card per fish, picture and name. No turning over: the picture (or the name) stays where it is and the other one
+// appears next to it, so you always see both together. Nothing else about the fish.
 function initCards({ $, getState, save, show, back, markKnown, restoreEntry, stars }) {
   const byId = new Map(FISH.map(w => [w.id, w]));
   const SET_NAMES = { all: 'Alle', practice: 'Üben', test: 'Test', starred: '★' };
@@ -115,7 +116,8 @@ function initCards({ $, getState, save, show, back, markKnown, restoreEntry, sta
 
   function draw(anim) {
     const w = round.cards[round.i], n = round.cards.length, mode = round.mode;
-    const named = round.flipped !== (round.front === 'name');   // which side is up: the name or the picture
+    const open = round.flipped;   // „aufgedeckt“: picture and name both showing
+    const nameFirst = round.front === 'name';
     $('#cards-title').textContent = MODE_NAMES[mode] === 'Normal' ? 'Karteikarten' : MODE_NAMES[mode];
     // „Üben zählt“ grows while you go (cards you didn't know come back), so it counts down like „Üben“
     $('#cards-progress').textContent = mode === 'count' ? `noch ${n - round.i}` : `${round.i + 1}/${n}`;
@@ -124,19 +126,20 @@ function initCards({ $, getState, save, show, back, markKnown, restoreEntry, sta
     $('#cards-known').textContent = round.known.length;
     $('#cards-unknown').textContent = round.unknown.length;
     $('#card-meta').textContent = `Skript ${w.section}`;
-    $('#card-side').innerHTML = (named ? 'Name' : 'Bild') + (stars.any(w.words.map(x => x.id)) ? ' <span class="card-starred">★</span>' : '');
+    $('#card-side').innerHTML = (open ? 'Bild und Name' : nameFirst ? 'Name' : 'Bild') + (stars.any(w.words.map(x => x.id)) ? ' <span class="card-starred">★</span>' : '');
     $('#card-star').setAttribute('aria-pressed', stars.any(w.words.map(x => x.id)));
     $('#card-star span').textContent = stars.any(w.words.map(x => x.id)) ? 'Markiert' : 'Markieren';
     const f = w.words[0];
-    $('#card').classList.toggle('pic-side', !named);
-    if (named) $('#card-text').textContent = f.name;
-    else $('#card-text').innerHTML = `<img class="card-img" src="${f.img}" alt="${round.flipped ? esc(f.name) : 'Welcher Fisch ist das?'}" draggable="false">`;
+    // always the same place: picture on top, name below; the hidden one keeps its room, so nothing jumps
+    const picShown = open || !nameFirst, nameShown = open || nameFirst;
+    $('#card-text').innerHTML = `<img class="card-img${picShown ? '' : ' veiled'}${picShown && nameFirst && open ? ' reveal' : ''}" src="${f.img}" alt="${picShown ? esc(f.name) : ''}" draggable="false">`
+      + `<span class="card-name${nameShown ? '' : ' veiled'}${nameShown && !nameFirst && open ? ' reveal' : ''}"${nameShown ? '' : ' aria-hidden="true"'}>${esc(f.name)}</span>`;
     const nextCard = round.cards[round.i + 1];
     if (nextCard) new Image().src = nextCard.words[0].img;
     const card = $('#card');
     card.dataset.flipped = round.flipped;
     card.style.transform = ''; card.dataset.drag = '';
-    $('#card-hint').textContent = !round.flipped ? 'Antippen zum Umdrehen'
+    $('#card-hint').textContent = !round.flipped ? (nameFirst ? 'Antippen: Bild zeigen' : 'Antippen: Name zeigen')
       : grading(mode) ? '← nicht gewusst · gewusst →' : '';
     $('#cards-flip-nav').hidden = mode !== 'flip';
     $('#cards-prev').disabled = round.i === 0;
@@ -147,7 +150,7 @@ function initCards({ $, getState, save, show, back, markKnown, restoreEntry, sta
     if (anim) { card.classList.remove('anim-flip', 'anim-in-left', 'anim-in-right'); void card.offsetWidth; card.classList.add(anim); }
     show('cards');
   }
-  function flip() { round.flipped = !round.flipped; draw('anim-flip'); }
+  function flip() { round.flipped = !round.flipped; draw(); }
   function go(step) {
     const i = round.i + step;
     if (i < 0) return;

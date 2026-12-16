@@ -125,22 +125,26 @@ function initCards({ $, getState, save, show, back, markKnown, restoreEntry, sta
     $('#cards-tally').hidden = !grading(mode);
     $('#cards-known').textContent = round.known.length;
     $('#cards-unknown').textContent = round.unknown.length;
-    $('#card-meta').textContent = `${w.group} · Skript ${w.section}`;
-    $('#card-side').innerHTML = (open ? 'Bild und Name' : nameFirst ? 'Name' : 'Bild') + (stars.any(w.words.map(x => x.id)) ? ' <span class="card-starred">★</span>' : '');
+    // group and page only once revealed: on the front they would give the name away
+    $('#card-meta').innerHTML = round.flipped ? esc(`${w.group} · Skript ${w.section}`) : '&nbsp;';
+    $('#card-side').textContent = stars.any(w.words.map(x => x.id)) ? '★' : '';
     $('#card-star').setAttribute('aria-pressed', stars.any(w.words.map(x => x.id)));
     $('#card-star span').textContent = stars.any(w.words.map(x => x.id)) ? 'Markiert' : 'Markieren';
     const f = w.words[0];
     // always the same place: picture on top, name below; the hidden one keeps its room, so nothing jumps
     const picShown = open || !nameFirst, nameShown = open || nameFirst;
-    $('#card-text').innerHTML = `<img class="card-img${picShown ? '' : ' veiled'}${picShown && nameFirst && open ? ' reveal' : ''}" src="${f.img}" alt="${picShown ? esc(f.name) : ''}" draggable="false">`
-      + `<span class="card-name${nameShown ? '' : ' veiled'}${nameShown && !nameFirst && open ? ' reveal' : ''}"${nameShown ? '' : ' aria-hidden="true"'}>${esc(f.name)}</span>`;
+    $('#card-pic').innerHTML = picShown
+      ? `<img class="fc-img${nameFirst && open ? ' reveal' : ''}" src="${f.img}" alt="${esc(f.name)}" draggable="false">`
+      : '<span class="fc-blank">Antippen für das Bild</span>';
+    $('#card-name').innerHTML = nameShown
+      ? `<span class="${!nameFirst && open ? 'reveal' : ''}">${esc(f.name)}</span>`
+      : '<span class="fc-blank">Antippen für den Namen</span>';
     const nextCard = round.cards[round.i + 1];
     if (nextCard) new Image().src = nextCard.words[0].img;
     const card = $('#card');
     card.dataset.flipped = round.flipped;
     card.style.transform = ''; card.dataset.drag = '';
-    $('#card-hint').textContent = !round.flipped ? (nameFirst ? 'Antippen: Bild zeigen' : 'Antippen: Name zeigen')
-      : grading(mode) ? '← nicht gewusst · gewusst →' : '';
+    $('#card-hint').textContent = round.flipped && grading(mode) ? '← nicht gewusst · gewusst →' : '';
     $('#cards-flip-nav').hidden = mode !== 'flip';
     $('#cards-prev').disabled = round.i === 0;
     $('#cards-next').textContent = round.i === n - 1 ? 'Fertig' : 'Weiter ›';

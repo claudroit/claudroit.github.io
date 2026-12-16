@@ -29,19 +29,27 @@ function initWords({ $, getState, save, show }) {
   const cards = initCards({ $, getState, save, show, back: () => open(), markKnown, restoreEntry, stars });
   // groups of fish that look alike (see fish-data.js); „Alle 28“ is what the test asks
   const SCOPES = {
-    all: { note: 'Alle Fische mit Bild aus dem Skript, S. 33–45, gemischt wie im Test.', list: 'Alle Fische' },
     ...Object.fromEntries(Object.keys(GROUPS).map(g => [g, { note: 'Diese Fische sehen sich ähnlich: genau auf die Unterschiede schauen.', list: g }])),
+    all: { note: 'Alle 28 Fische aus dem Skript gemischt, wie im Test.', list: 'Alle Fische' },
   };
   const CHAPTERS = Object.keys(SCOPES);
   const GROUP_ORDER = Object.keys(GROUPS);
+  // the learning path: the six groups one after another, then all 28 mixed
+  const PATH = [...GROUP_ORDER, 'all'];
+  const listOf = sc => sc === 'all' ? FISH : FISH.filter(w => w.group === sc);
+  const known = sc => { const s = getState().scopes?.[sc]?.s || {}; return listOf(sc).filter(w => s[w.id]?.k).length; };
+  const finished = sc => known(sc) === listOf(sc).length;
+  // where the path stands: the first step not finished yet
+  const nextOnPath = () => PATH.find(sc => !finished(sc)) || 'all';
   const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const STAR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>';
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const byId = new Map(FISH.map(w => [w.id, w]));
   const n = k => `${k} ${k === 1 ? 'Fisch' : 'Fische'}`;
 
-  const scope = () => SCOPES[getState().scope] ? getState().scope : 'all';
-  const selected = () => scope() === 'all' ? FISH : FISH.filter(w => w.group === scope());
+  // the step you chose last, or else the first one on the path that isn't finished
+  const scope = () => SCOPES[getState().scope] ? getState().scope : nextOnPath();
+  const selected = () => listOf(scope());
 
   // ---------- state ----------
   function S() {
@@ -89,7 +97,7 @@ function initWords({ $, getState, save, show }) {
     $('#ask-progress').textContent = loose ? `noch ${session.queue.length - session.i}` : `${session.i + 1}/${session.total}`;
     const done = loose ? session.i / Math.max(1, session.queue.length) : session.i / Math.max(1, session.total);
     $('#ask-bar').style.width = `${Math.round(done * 1000) / 10}%`;
-    $('#ask-meta').textContent = `${w.group} · Skript ${w.section}`;
+    $('#ask-meta').innerHTML = '&nbsp;';   // group and page only after the answer: they would give it away
     const img = $('#ask-img');
     img.src = w.img; img.alt = 'Welcher Fisch ist das?';
     $('#ask-star').setAttribute('aria-pressed', stars.has(w.id));
@@ -121,6 +129,7 @@ function initWords({ $, getState, save, show }) {
     $('#ask-verdict').dataset.result = perfect ? 'right' : 'wrong';
     $('#ask-verdict').textContent = VERDICT[r.result];
     $('#ask-answer').textContent = fish.name;
+    $('#ask-meta').textContent = `${fish.group} · Skript ${fish.section}`;
     // only the name: another name from the script counts, and then it says which name is the heading
     $('#ask-also').textContent = r.result === 'alias' ? `„${r.alias}“ steht im Skript auch, die Überschrift heisst „${fish.name}“.` : '';
     $('#ask-also').hidden = r.result !== 'alias';
@@ -188,7 +197,7 @@ function initWords({ $, getState, save, show }) {
     } else {
       const run = st.run;
       run.i = session.i + 1;
-      if (perfect) run.ok++;
+      if (perfect) { run.ok++; s[id] = { k: 1 }; }   // right in the test: sits
       else { run.wrong.push(id); s[id] = { k: 0, st: 0 }; }
     }
     save();
@@ -227,10 +236,25 @@ function initWords({ $, getState, save, show }) {
       nextBtn.textContent = run.wrong.length ? `${n(run.wrong.length)} üben` : 'Zur Übersicht';
       nextBtn.onclick = run.wrong.length ? startPractice : open;
     }
+    // a group is done: the next step on the path comes first
+    const step = PATH.indexOf(scope()), after = PATH[step + 1];
+    const groupBtn = $('#done-group');
+    groupBtn.hidden = !(after && finished(scope()));
+    if (!groupBtn.hidden) {
+      groupBtn.textContent = after === 'all' ? 'Zum Schluss: alle 28 gemischt' : `Weiter mit Gruppe ${step + 2}: ${after}`;
+      groupBtn.onclick = () => { getState().scope = getState().chapter = after; save(); after === 'all' ? startTest() : startFirst(); };
+      const whole = after === 'all' ? 'Alle sechs Gruppen sitzen. Jetzt alle 28 gemischt, wie im Test.' : `Gruppe ${step + 1} sitzt.`;
+      $('#done-text').textContent = session.kind === 'test' ? `Alle Fische fehlerfrei. ${whole}` : whole;
+      nextBtn.classList.remove('primary');
+      if (nextBtn.onclick === startTest) nextBtn.textContent = 'Erst noch der Test dieser Gruppe';
+    } else nextBtn.classList.add('primary');
     show('done');
   }
 
+  // a round keeps its step on the path, even when finishing it would move the path on
+  const pin = () => { getState().scope = scope(); };
   function startFirst() {
+    pin();
     const st = S();
     if (st.first.done) { st.first = { i: 0, done: false }; st.miss = []; st.run = null; for (const w of selected()) delete st.s[w.id]; save(); }
     session = { kind: 'first', queue: selected().map(w => w.id), i: st.first.i, total: selected().length };
@@ -238,12 +262,14 @@ function initWords({ $, getState, save, show }) {
   }
   // skip the first pass: what was answered keeps its result, everything not reached yet goes to "Üben"
   function skipFirst() {
+    pin();
     const st = S();
     for (const w of selected()) if (!st.s[w.id]) { st.s[w.id] = { k: 0, st: 0 }; st.miss.push(w.id); }
     st.first = { i: selected().length, done: true };
     save(); open();
   }
   function startPractice() {
+    pin();
     const s = S().s;
     const queue = shuffle(selected().filter(w => s[w.id] && !s[w.id].k).map(w => w.id));
     if (!queue.length) return open();
@@ -251,6 +277,7 @@ function initWords({ $, getState, save, show }) {
     ask(byId.get(queue[0]));
   }
   function startTest() {
+    pin();
     const st = S();
     if (!st.run) { st.run = { order: shuffle(testIds()), i: 0, ok: 0, wrong: [] }; save(); }
     session = { kind: 'test', queue: st.run.order, i: st.run.i, total: st.run.order.length };
@@ -265,7 +292,14 @@ function initWords({ $, getState, save, show }) {
     const isCards = getState().tab === 'cards';
     const mode = isCards ? 'cards' : 'words';
     for (const b of document.querySelectorAll('#mode button')) b.setAttribute('aria-pressed', b.dataset.mode === mode);
-    for (const b of document.querySelectorAll('#scope button')) b.setAttribute('aria-pressed', b.dataset.scope === scope());
+    // the path: number, name and how many sit already
+    const here = nextOnPath();
+    for (const b of document.querySelectorAll('#scope button')) {
+      const sc = b.dataset.scope, i = PATH.indexOf(sc) + 1, k = known(sc), all = listOf(sc).length;
+      b.setAttribute('aria-pressed', sc === scope());
+      b.dataset.state = k === all ? 'done' : sc === here ? 'next' : '';
+      b.innerHTML = `<span class="gc-n">${k === all ? '✓' : i}</span>${sc === 'all' ? 'Alle 28 gemischt' : esc(sc)}<span class="gc-p">${k}/${all}</span>`;
+    }
     for (const el of [$('#summary'), $('.steps-list'), $('.verb-list')]) el.hidden = isCards;
     $('#cards-setup').hidden = !isCards;
     // the cards read the progress of this group, they never change it (except „Üben zählt“)
@@ -276,7 +310,7 @@ function initWords({ $, getState, save, show }) {
       test: (() => { const ids = new Set(st.run ? st.run.order : testIds()); return selected().filter(w => ids.has(w.id)); })(),
     }, scope());
     $('#mode-sub').textContent = isCards ? 'Karteikarten' : 'Bild → Name';
-    $('#scope-note').textContent = `${SCOPES[scope()].note} ${isCards ? `${count} Karten` : n(count)}.`;
+    $('#scope-note').textContent = `Schritt ${PATH.indexOf(scope()) + 1} von ${PATH.length}: ${SCOPES[scope()].note} ${isCards ? `${count} Karten` : n(count)}.`;
     $('#list-label').textContent = SCOPES[scope()].list;
     $('#step-first').textContent = `Alle ${count} Fische einmal, in der Reihenfolge des Skripts. Richtig kommt zu „Kann ich“, der Rest zu „Üben“`;
     $('#step-practice').textContent = 'Nur die Fische unter „Üben“. Ein Fisch sitzt, wenn du ihn zweimal richtig benannt hast';
@@ -347,7 +381,7 @@ function initWords({ $, getState, save, show }) {
   for (const b of document.querySelectorAll('#mode button')) b.onclick = () => {
     const st = getState();
     st.tab = b.dataset.mode === 'cards' ? 'cards' : null;
-    st.scope = CHAPTERS.includes(st.chapter) ? st.chapter : 'all';
+    if (CHAPTERS.includes(st.chapter)) st.scope = st.chapter; else delete st.scope;
     save(); open();
   };
   $('#go-first').onclick = startFirst;

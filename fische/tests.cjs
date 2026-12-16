@@ -15,6 +15,7 @@ for (const f of FISH) for (const n of [f.name, ...f.also]) {
 }
 for (const f of FISH) {
   if (!fs.existsSync(path.join(__dirname, f.img))) fail('no picture', f.img);
+  if (!f.group) fail('no group', f.name);
   if (checkDe(f, f.name, FISH).result !== 'right') fail('own name', f.name);
   if (checkDe(f, f.name.toUpperCase(), FISH).result !== 'right') fail('caps', f.name);
   for (const a of f.also) if (checkDe(f, a, FISH).result !== 'alias') fail('alias', f.name, a, checkDe(f, a, FISH).result);

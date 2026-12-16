@@ -1,6 +1,6 @@
 // Fish trainer (Bio, Wirbeltiere: Artenkenntnis), built like /englishvoc: first pass → practice → final test,
-// saved in this browser. All 28 fish (the test asks all of them), or one family group to practise; each keeps its own
-// progress. Picture → German name.
+// saved in this browser. All 28 fish (the test asks all of them), or a group of look-alikes to practise; each keeps its
+// own progress. Picture → German name.
 function initWords({ $, getState, save, show }) {
   // „Üben zählt“ in the cards: a fish from „Üben“ you knew counts as learned (only that, nothing else changes).
   // Works on the group the round was started in; returns what was there before, so „Rückgängig“ can put it back.
@@ -27,15 +27,13 @@ function initWords({ $, getState, save, show }) {
     count: list => list.filter(w => stars.has(w.id)).length,
   };
   const cards = initCards({ $, getState, save, show, back: () => open(), markKnown, restoreEntry, stars });
-  // the families the script names (see fish-data.js); „Alle“ is what the test asks
+  // groups of fish that look alike (see fish-data.js); „Alle 28“ is what the test asks
   const SCOPES = {
-    all: { note: 'Alle Fische mit Bild aus dem Skript, S. 33–45. So kommen sie im Test.', list: 'Alle Fische' },
-    Forellenartige: { note: 'Forellenartige (Salmonidae): Forellen, Saiblinge, Äsche, Felchen.', list: 'Forellenartige' },
-    Karpfenartige: { note: 'Karpfenartige (Cyprinidae): Karpfen, Schleie, Weissfische und Kleinfische. ⚠ Die Nase hat im Skript keine Familie.', list: 'Karpfenartige' },
-    Andere: { note: 'Hecht, Barsche, Wels, Schmerle und die Fische, denen das Skript keine Familie gibt.', list: 'Andere' },
+    all: { note: 'Alle Fische mit Bild aus dem Skript, S. 33–45, gemischt wie im Test.', list: 'Alle Fische' },
+    ...Object.fromEntries(Object.keys(GROUPS).map(g => [g, { note: 'Diese Fische sehen sich ähnlich: genau auf die Unterschiede schauen.', list: g }])),
   };
   const CHAPTERS = Object.keys(SCOPES);
-  const GROUP_ORDER = ['Forellenartige', 'Karpfenartige', 'Andere'];
+  const GROUP_ORDER = Object.keys(GROUPS);
   const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const STAR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>';
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -312,14 +310,13 @@ function initWords({ $, getState, save, show }) {
     $('#list-star').setAttribute('aria-label', onlyStars ? 'Alle Fische zeigen' : 'Nur markierte Fische zeigen');
     $('#list-star-n').textContent = nStars;
     $('#list-label').textContent = SCOPES[scope()].list + (nStars ? ` · ★ ${nStars}` : '');
-    // grouped by family, in script order inside each
-    const subRank = w => ['', 'Hechtfamilie', 'Barsche', 'Welsfische', 'Schmerlenfische', 'im Skript ohne Familie'].indexOf(w.sub);
-    const byFamily = [...selected()].sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group) || subRank(a) - subRank(b) || a.n - b.n);
-    const shown = byFamily.filter(w => (!onlyStars || stars.has(w.id)) && (!q || fold(w.name).includes(q)));
+    // by group, in script order inside each
+    const byGroup = [...selected()].sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group) || a.n - b.n);
+    const shown = byGroup.filter(w => (!onlyStars || stars.has(w.id)) && (!q || fold(w.name).includes(q)));
     let section = '', html = '';
     for (const w of shown) {
       const e = st.s[w.id], cls = e?.k ? 'kann' : e ? 'lernen' : 'offen';
-      const head = w.sub ? `${w.group} · ${w.sub}` : w.group;
+      const head = w.group;
       if (head !== section) { section = head; html += `<h3 class="wsec">${esc(head)}</h3>`; }
       const on = stars.has(w.id);
       html += `<div class="frow ${cls}${on ? ' starred' : ''}"><span class="fpic"><img src="${w.img}" alt="" loading="lazy" decoding="async"></span>`

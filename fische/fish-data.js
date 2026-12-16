@@ -57,23 +57,17 @@ Schmerle | Grundeli ¦ Steinbeisser
 Schneider
 Strömer | Ischer
 `;
-// Groups to practise, from the families the script names (S. 28: «Forellenartigen (Salmonidae)», «Karpfenartigen
-// (Cyprinidae)» with the Weissfische and many Kleinfische, «Welsfische», «Barsche», «Hechtfamilie»; on the species pages
-// Schleie/Laube/Elritze «Karpfenfisch», Schneider «karpfenartig», Strömer «Cyprinide», Rotfeder «Weissfisch», Schmerle
-// «Familie der Schmerlenfische»). The small families go together under «Andere».
-// ⚠ Nase: the script gives it no family; it is a Karpfenartiger (not from the script).
-// Aal, Trüsche, Groppe: the script names no family for them, so none is shown.
-const FAMILY = {
-  Bachforelle: ['Forellenartige'], Seeforelle: ['Forellenartige'], Regenbogenforelle: ['Forellenartige'],
-  'Kanadischer Seesaibling': ['Forellenartige'], Seesaibling: ['Forellenartige'], Bachsaibling: ['Forellenartige'],
-  Äsche: ['Forellenartige'], Felchen: ['Forellenartige'],
-  Karpfen: ['Karpfenartige'], Schleie: ['Karpfenartige'], Alet: ['Karpfenartige'], Barbe: ['Karpfenartige'],
-  Nase: ['Karpfenartige', '', true], Brachsmen: ['Karpfenartige'], Rotauge: ['Karpfenartige'], Rotfeder: ['Karpfenartige'],
-  Laube: ['Karpfenartige'], Elritze: ['Karpfenartige'], Schneider: ['Karpfenartige'], Strömer: ['Karpfenartige'],
-  Hecht: ['Andere', 'Hechtfamilie'], Egli: ['Andere', 'Barsche'], Zander: ['Andere', 'Barsche'], Wels: ['Andere', 'Welsfische'],
-  Schmerle: ['Andere', 'Schmerlenfische'], Aal: ['Andere', 'im Skript ohne Familie'], Trüsche: ['Andere', 'im Skript ohne Familie'],
-  Groppe: ['Andere', 'im Skript ohne Familie'],
+// Groups to practise: fish that look alike in the script's pictures, learned side by side so you have to look closely.
+// The group names are mine (not from the script) and only describe the pictures.
+const GROUPS = {
+  'Forellen & Saiblinge': ['Bachforelle', 'Seeforelle', 'Regenbogenforelle', 'Seesaibling', 'Bachsaibling', 'Kanadischer Seesaibling'],
+  'Silbrig & schlank': ['Äsche', 'Felchen', 'Nase', 'Alet', 'Barbe'],
+  Hochrückig: ['Karpfen', 'Schleie', 'Brachsmen', 'Rotauge', 'Rotfeder'],
+  Räuber: ['Hecht', 'Zander', 'Egli'],
+  'Lang & am Grund': ['Aal', 'Wels', 'Trüsche', 'Schmerle', 'Groppe'],
+  'Klein & bunt': ['Laube', 'Elritze', 'Schneider', 'Strömer'],
 };
+const GROUP_OF = Object.fromEntries(Object.entries(GROUPS).flatMap(([g, names]) => names.map(n => [n, g])));
 const slugOf = name => name.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/\s+/g, '-');
 const FISH = (() => {
   const out = [];
@@ -85,8 +79,7 @@ const FISH = (() => {
     if ((m = line.match(/^## (.+)$/))) { section = m[1]; continue; }
     lines++;
     const [name, also] = line.split('|').map(s => s.trim());
-    const [fam, sub = '', outside = false] = FAMILY[name] || ['Andere'];
-    out.push({ id: 'f' + lines, n: out.length + 1, group: fam, sub, outside, part: group, section, name, also: also ? also.split(' ¦ ') : [], img: `img/${slugOf(name)}.webp` });
+    out.push({ id: 'f' + lines, n: out.length + 1, group: GROUP_OF[name], part: group, section, name, also: also ? also.split(' ¦ ') : [], img: `img/${slugOf(name)}.webp` });
   }
   return out;
 })();

@@ -58,7 +58,7 @@ function initCards({ $, getState, save, show, back, markKnown, restoreEntry, sta
     $('#cards-resume').hidden = !open;
     if (open) {
       const n = r.cards.length;
-      $('#cards-resume-what').textContent = `${MODE_NAMES[r.mode]} · ${SET_NAMES[r.set]}`;
+      $('#cards-resume-what').textContent = `${MODE_NAMES[r.mode]} · ${r.scope === 'all' || !r.scope ? 'Alle' : r.scope} · ${SET_NAMES[r.set]}`;
       $('#cards-resume-where').textContent = grading(r.mode)
         ? `${r.mode === 'count' ? `noch ${n - r.i}` : `Karte ${r.i + 1} von ${n}`} · ✓ ${r.known.length} · ✗ ${r.unknown.length}`
         : `Karte ${r.i + 1} von ${n}`;
@@ -125,7 +125,7 @@ function initCards({ $, getState, save, show, back, markKnown, restoreEntry, sta
     $('#cards-tally').hidden = !grading(mode);
     $('#cards-known').textContent = round.known.length;
     $('#cards-unknown').textContent = round.unknown.length;
-    $('#card-meta').textContent = `Skript ${w.section}`;
+    $('#card-meta').textContent = `${w.group} · Skript ${w.section}`;
     $('#card-side').innerHTML = (open ? 'Bild und Name' : nameFirst ? 'Name' : 'Bild') + (stars.any(w.words.map(x => x.id)) ? ' <span class="card-starred">★</span>' : '');
     $('#card-star').setAttribute('aria-pressed', stars.any(w.words.map(x => x.id)));
     $('#card-star span').textContent = stars.any(w.words.map(x => x.id)) ? 'Markiert' : 'Markieren';
